@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+- 暂无。
+
+## v3.0.0 - 2026-08-20
+
+当前完整研发版。除v1.0主流程外，重点增加：
+
+- 规范化GRCh38 VCF作为唯一变异主集合，多等位拆分、左对齐、REF校验后生成稳定
+  `variant_key`；所有注释源按键左连接，不能因VEP未命中而丢失主集合变异。
+- VEP 115、ANNOVAR、dbscSNV11和独立 `EXTERNAL_DBNSFP` 查询模块；dbNSFP 4.7c
+  154/131字段异常通过版本化schema和独立BGZF/Tabix staging处理，不复用ANNOVAR idx。
+- OncoKB两阶段候选、未知癌种模式、API缓存、原始JSON和证据字段保留；Token不进入仓库。
+- ClinPGx药物标签/临床变异解释、ClinGen/ClinVar遗传肿瘤候选、胚系报告和遗传特征模块。
+- 中文患者级HTML/PDF模板、结构化JSON/TSV、mini-BAM、校验清单和Web交付包。
+- Django/React本地任务门户、Linux Agent、云端桥接、项目状态/日志同步和角色权限边界。
+- node9完整注释profile、微型tumor-normal端到端fixture和19组代码/契约回归测试。
+
+大型数据库、参考数据、HLA图、MHC模型、受许可工具和API密钥不随Git发布。v3.0.0
+仍是科研与研发版本，不能替代临床验证、人工审核和受控知识库治理。
+
+- 新增ANNOVAR安装、核心数据库准备和步骤7f；VEP与ANNOVAR读取同一PASS VCF，
+  按规范化GRCh38变异键生成带来源前缀的统一大表和来源JSON。
+- HLA binding的auto模式改为运行全部可用生产预测器；新增NetMHCpan与MHCflurry
+  原始结果、标准化字段及双工具强结合共识分类。
+- 新增独立 Django WES 门户、React内部管理端和 Linux WES Agent；公开官网保持冻结。
+- React管理端复用高美Web登录与Dashboard视觉，接入真实项目、任务、日志、报告和双IGV数据。
+- 本地与未来云端用户数据库相互独立，当前本地阶段不启用FRP。
+- 新增不可变config快照和SHA256，Agent仅执行结构化参数及白名单config覆盖项。
+- 新增任务暂停请求、断点继续、revision重跑、软归档和既往分析关联。
+- 新增步骤时间线、stdout/stderr持久日志分块和完整本地日志文件。
+- 标准交付增加`manifest.json`、`checksums.sha256`、完整日志和config快照。
+- 新增患者/项目搜索、多肿瘤配对、参数审核、任务状态、两级报告审核和审计模型。
+- 新增结构化 `report.json`、中文待审核PDF、最终报告突变表和IGV小BAM交付阶段。
+- 小BAM按 `pair_id` 和样本编号隔离，默认截取报告位点上下游500 bp；空结果安全跳过。
+- 开发存储提供10分钟短效签名URL和HTTP Range；客户项目访问默认30天。
 - Mutect2和FilterMutectCalls在capture BED两侧默认增加100 bp局部组装上下文。
 - 新增VEP后可审计人工硬过滤步骤7e，输出过滤VCF、逐位点TSV和参数JSON。
 - 默认阈值为TLOD 6.3、tumor DP 20、tumor ALT 5、tumor AF 2%、normal DP 20、

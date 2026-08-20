@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Defphoenix/gaomei_wes/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/release-v1.0.0-0f766e?style=for-the-badge" alt="release v1.0.0"></a>
+  <a href="https://github.com/Defphoenix/gaomei_wes/releases/tag/v3.0.0"><img src="https://img.shields.io/badge/release-v3.0.0-0f766e?style=for-the-badge" alt="release v3.0.0"></a>
   <a href="https://github.com/Defphoenix/gaomei_wes/actions/workflows/code-tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Defphoenix/gaomei_wes/code-tests.yml?branch=main&amp;style=for-the-badge&amp;label=code%20tests" alt="code tests"></a>
   <a href="#2-使用-mamba-创建环境"><img src="https://img.shields.io/badge/install-Mamba%20%7C%20Conda-44A833?style=for-the-badge&amp;logo=anaconda&amp;logoColor=white" alt="install with Mamba or Conda"></a>
   <img src="https://img.shields.io/badge/platform-Linux%20x86__64-FCC624?style=for-the-badge&amp;logo=linux&amp;logoColor=black" alt="Linux x86_64">
@@ -18,20 +18,21 @@
 <p align="center">
   <img src="https://img.shields.io/badge/GATK-4.6.2.0-6b7280?style=flat-square" alt="GATK 4.6.2.0">
   <img src="https://img.shields.io/badge/Ensembl%20VEP-115-2563eb?style=flat-square" alt="Ensembl VEP 115">
+  <img src="https://img.shields.io/badge/annotation-VEP%20%2B%20ANNOVAR-0f766e?style=flat-square" alt="VEP and ANNOVAR">
   <img src="https://img.shields.io/badge/reference-GRCh38-0891b2?style=flat-square" alt="GRCh38">
   <img src="https://img.shields.io/badge/CNVkit-0.9.12-d97706?style=flat-square" alt="CNVkit 0.9.12">
-  <img src="https://img.shields.io/badge/HLA-HLA*LA%20%2B%20MHCflurry-db2777?style=flat-square" alt="HLA-LA and MHCflurry">
+  <img src="https://img.shields.io/badge/HLA-HLA*LA%20%2B%20MHCflurry%20%2B%20NetMHCpan-db2777?style=flat-square" alt="HLA-LA MHCflurry and NetMHCpan">
   <img src="https://img.shields.io/badge/use-research%20only-b91c1c?style=flat-square" alt="research use only">
 </p>
 
 <p align="center">
   <strong>中文</strong> | <a href="README_EN.md">English</a> |
-  <a href="docs/V1.0_zh.md">v1.0 说明</a> |
+  <a href="#代码阅读入口">v3.0 代码导航</a> |
   <a href="docs/install_update_zh.md">安装与升级</a> |
   <a href="docs/software_database_inventory.md">软件与数据库</a>
 </p>
 
-这是一个以 Shell/Python 实现、可在服务器直接部署的 WES 分析项目，支持单样本
+这是一个以 Shell/Python 实现、可在 Linux 服务器直接部署的 WES 分析项目，支持单样本
 胚系检测和肿瘤-正常配对体细胞检测，并保留单步调试入口。当前版本适合研发、
 benchmark 和流程验证；正式临床或工业交付前仍需完成 PoN、CNV/MSI
 基线、临床知识库和队列级验证。当前已接入 Mutect2 污染/方向偏倚校正、
@@ -40,8 +41,59 @@ HLA*LA 分型和严格 VEP TMB，但仍须使用本实验体系验证。详细�
 [安装与版本更新指南](docs/install_update_zh.md)。
 从全新环境开始复测请使用
 [全新安装与真实配对样本复测手册](docs/clean_reinstall_revalidation_zh.md)。
-当前稳定研发版说明见 [v1.0版本说明](docs/V1.0_zh.md)，变更记录见
-[CHANGELOG](CHANGELOG.md)。
+当前源码版本为 `3.0.0`，变更记录见 [CHANGELOG](CHANGELOG.md)。v1.0 的历史设计与
+首轮真实样本验证仍保存在 [v1.0版本说明](docs/V1.0_zh.md)。
+
+## 代码阅读入口
+
+这一节是给新开发者、代码审查工具和AI代码分析工具的最短导航。仓库不包含患者
+FASTQ/BAM、参考基因组、VEP cache、HLA graph、大型注释数据库、模型或API密钥。
+这些资源必须通过项目配置显式指向服务器路径。
+
+| 目的 | 首先阅读 | 说明 |
+|------|----------|------|
+| 理解总调度 | `run_pipeline.sh` | 解析 `check/status/step/from/through/all`，加载配置并调用编号步骤 |
+| 理解默认配置 | `config.sh` | 工具、数据库、阈值和模块开关的基础默认值，不应写患者密钥 |
+| 创建分析项目 | `scripts/create_wes_project.sh` | 单样本或配对模式统一入口 |
+| 理解配对项目 | `scripts/create_tumor_normal_project.sh` | 生成 normal、tumor、somatic 配置和项目 runner |
+| 理解体细胞主链 | `scripts/06_variant_calling.sh` 至 `scripts/07f_annovar_merge.sh` | Mutect2、过滤、VEP、人工过滤、多数据库宽表和OncoKB |
+| 理解胚系主链 | `scripts/07g_germline_interpretation.sh` | ClinVar/ClinGen/ClinPGx、遗传病和遗传肿瘤候选 |
+| 理解新抗原 | `scripts/07d_neoantigen.sh`、`scripts/neoantigen_from_vep.py` | 8-15mer候选肽及双binding预测器 |
+| 理解报告交付 | `scripts/render_gaomei_clinical_report.py`、`scripts/prepare_web_delivery.sh` | 中文PDF、JSON/TSV、mini-BAM与交付清单 |
+| 理解本地门户 | `web/`、`agent/` | Django/React任务管理、Linux分析节点和文件权限边界 |
+| 理解云端桥接 | `scripts/cloud_bridge.py`、`docs/cloud_bridge_zh.md` | 云端下发结构化任务，本地轮询、执行和回传状态/报告 |
+| 运行代码验收 | `scripts/run_code_tests.sh` | Shell/Python语法、fixture、项目生成、注释、报告和Web契约回归 |
+
+### 配置与数据的唯一来源
+
+1. `config.sh` 提供可移植默认值。
+2. 每个项目的 `configs/*.config.sh` 保存该次分析的样本、参考文件、环境和模块开关。
+3. 命令行只选择配置与执行范围，不应在编号步骤里硬编码服务器路径。
+4. 规范化、拆分、REF校验后的 GRCh38 VCF 是变异主集合；VEP、ANNOVAR、
+   EXTERNAL_DBNSFP 和其他知识库均按 `variant_key=GRCh38:chrom:pos:ref:alt` 左连接。
+5. VEP未命中的主集合变异仍保留，并记录注释状态；TMB、新抗原和患者报告各自有独立
+   候选规则，不应相互代替。
+6. OncoKB采用两阶段候选：先生成 `ONCOKB_QUERY_CANDIDATE`，查询并保留原始JSON后，
+   再生成 `REPORT_CANDIDATE_FINAL`。Token只能来自环境变量或权限受控的服务器文件。
+
+推荐阅读顺序：本 README → `docs/install_update_zh.md` →
+`docs/V3_NODE9_MANUAL_TEST_zh.md` → `docs/current_annotation_integration_zh.md` →
+`docs/current_report_capabilities_zh.md`。更完整的历史状态与风险边界见
+`docs/project_status_handoff_20260808_zh.md`，其中部分状态是当日快照，以当前代码、
+`VERSION` 和最新验收报告为准。
+
+### 本地计算与云端报告门户
+
+仓库现包含独立的 [`web/`](web/) Django服务、React内部管理端和
+[`agent/`](agent/) Linux分析节点。管理端沿用高美Web登录页和Dashboard设计，但不修改或
+复制公开官网路由。FASTQ、完整BAM、参考数据库和中间结果保留在本地；标准交付包包含
+结构化报告、中文PDF、最终报告突变表、运行日志、配置快照和用于IGV.js复核的
+tumor/normal小BAM。当前先完成本地闭环，不启用FRP。启动和扩展说明见
+[`docs/local_portal_development_zh.md`](docs/local_portal_development_zh.md)，整体架构见
+[`docs/web_architecture_zh.md`](docs/web_architecture_zh.md)。
+
+当前生产注释资源、统一大表字段前缀及dbNSFP/PGS可选策略见
+[多数据库注释整合说明](docs/current_annotation_integration_zh.md)。
 
 两套突变结果需要按 HGVS 和捕获 BED 进行差异审计时，可使用
 [`scripts/compare_variant_reports.py`](scripts/compare_variant_reports.py)。脚本输出逐条对齐
@@ -66,31 +118,44 @@ flowchart LR
     NP --> M2[Paired Mutect2]
     TP --> M2
     M2 --> VF[Contamination / Orientation / Filter]
-    VF --> VEP[VEP annotation]
+    VF --> NV[Normalize / split / REF check / variant_key]
+    NV --> VEP[VEP annotation]
+    NV --> ANN[ANNOVAR annotation]
+    NV --> DNS[EXTERNAL_DBNSFP query]
     VEP --> MF[Auditable manual threshold filter]
+    VEP --> WIDE[Source-prefixed wide table]
+    ANN --> WIDE
+    DNS --> WIDE
+    WIDE --> OKB[OncoKB candidate / API / raw JSON]
+    OKB --> FINAL[Final report candidates]
     MF --> NEO[Neoantigen / HLA binding]
     MF --> TMB[Strict consequence TMB]
     TP --> OTHER[CNV / MSI / SV / Coverage]
-    HLA --> REPORT[Chinese HTML report]
+    HLA --> REPORT[Chinese JSON / HTML / PDF delivery]
     NEO --> REPORT
     TMB --> REPORT
     OTHER --> REPORT
+    FINAL --> REPORT
 ```
 
 配对模式不会为两份 BAM 分别重复调用变异：
 
 ```text
 Normal FASTQ -> Normal BQSR BAM -> HLA typing
+                               -> Germline gVCF/VCF -> VEP + ANNOVAR -> 遗传病候选报告
+                               -> 137个固定位置主动分型 -> 单位点科普 + 小型PGS原始分
 Tumor FASTQ  -> Tumor BQSR BAM
 Normal BQSR BAM + Tumor BQSR BAM -> 一次 paired Mutect2 -> 后续体细胞分析
 ```
 
-生成的 `normal` 和 `tumor` 子命令由 `through 5d` 限定在预处理阶段；只有
-`somatic` 配置启用步骤6以后各模块。单样本胚系模式仍会运行 HaplotypeCaller。
+生成的 `normal` 和 `tumor` 子命令由 `through 5d` 限定在预处理阶段；
+`germline` 使用正常样本单独运行 HaplotypeCaller、VEP、ANNOVAR和遗传病解释，
+`somatic` 则使用肿瘤与正常BAM运行配对Mutect2。肿瘤样本不会重复生成
+tumor-only VCF。
 
 ### 平台与发布边界
 
-| 项目 | v1.0 状态 |
+| 项目 | v3.0 状态 |
 |------|-----------|
 | Mamba / Conda | 官方推荐安装方式，按 prefix 创建六套隔离环境 |
 | Linux x86_64 | 生产部署目标；HLA*LA 和服务器真实样本验证基于 Linux |
@@ -102,7 +167,7 @@ Normal BQSR BAM + Tumor BQSR BAM -> 一次 paired Mutect2 -> 后续体细胞分�
 > 徽章只描述已经实现或验证的能力。等完成 Debian 打包或 Galaxy tool wrapper
 > 后，再添加对应的官方安装徽章和 Galaxy server 标识。
 
-## 分析模块 (共20步)
+## 分析模块 (共22步)
 
 | 步骤 | 脚本 | 工具 | 模块 | 说明 |
 |------|------|------|------|------|
@@ -118,8 +183,11 @@ Normal BQSR BAM + Tumor BQSR BAM -> 一次 paired Mutect2 -> 后续体细胞分�
 | 7 | `07_variant_filter.sh` | GATK, BCFtools | 变异 | LearnReadOrientationModel、污染估计和Mutect2过滤 |
 | 7b | `07b_snpeff.sh` | SnpEff, SnpSift | 注释 | 功能注释；可选叠加ClinVar/COSMIC |
 | 7c | `07c_vep.sh` | Ensembl VEP | 注释 | 转录本后果、SIFT/PolyPhen、已知变异；CADD/REVEL需插件数据 |
+| 7f | `07f_annovar_merge.sh` | ANNOVAR, Python | 注释 | ANNOVAR多数据库注释，并与VEP按GRCh38变异键生成来源前缀总表 |
+| 7g | `07g_germline_interpretation.sh` | Python | 胚系解释 | 单基因病、ACMG SF、携带者、ClinPGx和趣味性状候选表及中文Markdown报告 |
+| 7h | `07h_educational_traits.sh` | GATK + Python | 遗传特征科普 | 137个固定位置主动分型，输出单位点科普、PGS逐位点质控和原始加权分 |
 | 7e | `07e_manual_filter.sh` | Python, BCFtools | 变异 | VEP后按配对证据和群体AF执行可审计人工硬过滤 |
-| 7d | `07d_neoantigen.sh` | Python, MHCflurry/NetMHCpan(可选) | 新抗原 | 从VEP注释VCF生成候选肽FASTA和HLA结合预测 |
+| 7d | `07d_neoantigen.sh` | Python, MHCflurry, NetMHCpan | 新抗原 | 从VEP注释VCF生成候选肽，并输出双预测器原始结果和共识表 |
 | 8 | `08_cnv.sh` | CNVkit / mosdepth | CNV | 有matched/pooled normal时运行CNVkit；否则仅输出明确标注的depth QC |
 | 9 | `09_msi.sh` | MSIsensor-pro | MSI | 微卫星不稳定性检测 |
 | 10 | `10_sv.sh` | Manta | SV | 结构变异 (缺失/插入/倒位/易位) |
@@ -148,6 +216,9 @@ mutation_pipeline/
 │   ├── 07_variant_filter.sh      # 变异过滤
 │   ├── 07b_snpeff.sh            # SnpEff注释
 │   ├── 07c_vep.sh               # VEP注释
+│   ├── 07f_annovar_merge.sh     # ANNOVAR注释与VEP统一总表
+│   ├── merge_variant_annotations.py # 来源前缀注释合并
+│   ├── prepare_annovar_databases.sh # ANNOVAR核心数据库准备
 │   ├── 07e_manual_filter.sh     # VEP后人工硬过滤
 │   ├── manual_filter_vep.py     # 阈值过滤与逐位点审计
 │   ├── 07d_neoantigen.sh        # 新抗原候选肽
@@ -468,6 +539,26 @@ bash run_pipeline.sh check
 | effective_coding.bed | TMB精确分母 | TMB推荐 | 捕获BED与CDS求交、去重合并后的版本化BED |
 | MSIsensor-pro hg38 list | MSI位点 | MSI分析 | `msisensor-pro scan` 生成，或使用预构建list/baseline |
 
+### v3.0 注释资源状态
+
+| 资源 | 代码状态 | 运行条件与边界 |
+|------|----------|----------------|
+| Ensembl VEP 115 | 已接入 | 需要GRCh38 cache和匹配的Ensembl蛋白FASTA；输出转录本后果和HGVS |
+| ANNOVAR 2025-03-03 | 已接入 | 协议由本地manifest控制；数据库文件不进入Git |
+| ClinVar / gnomAD等坐标VCF | 已接入注册表查询 | 没有命中是正常状态；必须记录资源版本、来源和校验和 |
+| dbscSNV11 | 已接入并有fixture/真实项目验收 | 仅对定义后的适用剪接候选计算命中率 |
+| dbNSFP 4.7c | 已封装为 `EXTERNAL_DBNSFP` | 使用校正schema、独立BGZF和Tabix索引；不得冒充ANNOVAR protocol或复用旧idx |
+| CIViC / DGIdb | 已接入本地知识扩展接口 | 受本地资源版本、许可和字段完整性约束 |
+| OncoKB | 已接入API执行器 | 需要合法Token；支持明确OncoTree癌种和unknown-tumor模式；保留原始JSON与版本 |
+| ClinPGx | 已接入胚系药物模块 | 需要clinicalVariants、variantAnnotations和drugLabels；自动结论仍需专业审核 |
+| ClinGen / ClinVar / OMIM | 已接入遗传病和遗传肿瘤候选 | OMIM受许可约束；自动候选不等于临床诊断 |
+| PGS Catalog | 可选探索模块 | 缺少祖源匹配参考分布时只报告原始分、调用率和限制，不报告人群百分位 |
+| COSMIC / NCCN / CSCO | 接口或报告层预留 | 许可内容不随仓库分发，正式使用需独立授权和版本治理 |
+
+完整注释profile使用 `scripts/apply_full_annotation_profile.sh` 写入项目配置，并用
+`scripts/validate_full_annotation_resources.sh` 预检资源。API Token和许可数据库绝不能
+提交到Git；推荐使用权限为 `600` 的服务器私有文件。
+
 ## 输出文件说明
 
 | 模块 | 关键输出 | 说明 |
@@ -482,6 +573,12 @@ bash run_pipeline.sh check
 | HLA分型 | `hla_typing/*_hla_binding_alleles.txt` | HLA-I两字段binding输入 |
 | SnpEff | `annotation/*.snpeff.vcf.gz` | SnpEff注释VCF |
 | VEP | `annotation/*.vep.vcf.gz` | VEP注释VCF |
+| 注释主集合 | `annotation/*.annotation_master.vcf.gz`、`*.annotation_master.manifest.json` | 规范化、REF校验后的唯一变异集合及参考信息 |
+| ANNOVAR | `annotation/*.hg38_multianno.txt` | ANNOVAR原始多协议表，不是最终患者表 |
+| 注释宽表 | `annotation/*.annotations_wide.tsv` | VEP、ANNOVAR、外部VCF、dbNSFP和本地知识库的来源前缀总表 |
+| 注释审计 | `annotation/*.annotation_sources.json`、`*.stage1_validation_report.md` | 数据库版本、命中状态、key集合和字段验收 |
+| OncoKB | `annotation/*.variant_interpretation.tsv` | 前置候选、API证据、胚系分流和最终报告候选状态 |
+| OncoKB | `annotation/oncokb_raw/*.json`、`*.oncokb_summary.json` | 原始响应、查询上下文、数据版本和运行摘要 |
 | 人工过滤 | `annotation/*.vep.manual_filtered.vcf.gz` | 通过人工阈值的VEP注释VCF；新抗原和TMB默认读取 |
 | 人工过滤 | `annotation/*.vep.manual_filter_audit.tsv`, `*_summary.json` | 每项阈值判定、失败原因、参数和计数 |
 | 新抗原 | `neoantigen/*_neoantigen_peptides.fa` | 所有候选新抗原肽段合并FASTA |
@@ -499,6 +596,10 @@ bash run_pipeline.sh check
 | TMB | `tmb/*_tmb_accepted_variants.tsv`, `*_rejected_variants.tsv` | 纳入变异及逐条排除理由 |
 | 汇总 | `summary/*_final_report.txt` | 中文文本综合报告 |
 | 汇总 | `multiqc/*_report.html` | MultiQC QC报告；不是完整临床解读报告 |
+| 患者交付 | `report/*.gaomei_wes_report.pdf` | A4中文WES报告草稿，发布前必须审核 |
+| Web交付 | `delivery/*.report.json`、`*.report.pdf`、`*.report_variants.tsv` | 云端报告页面使用的稳定契约 |
+| IGV证据 | `delivery/igv/*.bam`、`*.bai` | 仅最终报告位点的tumor/normal mini-BAM |
+| 完整性 | `delivery/manifest.json`、`checksums.sha256` | 交付文件清单和SHA256校验 |
 
 ## 配置说明
 
@@ -539,6 +640,8 @@ NORMAL_BAM="/path/to/normal.dedup.bam"
 RUN_BQSR=true       # BQSR校准
 RUN_SNPEFF=true     # SnpEff注释
 RUN_VEP=true        # VEP注释
+RUN_ANNOVAR=true    # ANNOVAR与多数据库统一注释表
+RUN_GERMLINE_INTERPRETATION=true # 胚系遗传病与遗传特征候选报告
 RUN_MANUAL_FILTER=true # VEP后人工硬过滤
 RUN_NEOANTIGEN=true # 新抗原候选肽
 RUN_HLA_TYPING=auto # graph和HLA*LA可用时自动分型
@@ -595,7 +698,7 @@ HLA_TYPING_REQUIRED=false                 # 生产项目建议验证资源后设
 HLA_TYPING_ALLELES_FILE=""                # 配对项目自动指向normal结果
 HLA_ALLELES="HLA-A*02:01,HLA-B*07:02"
 RUN_HLA_BINDING="auto"
-HLA_BINDING_TOOL="auto"                  # auto/netmhcpan/mhcflurry/simple
+HLA_BINDING_TOOL="both"                  # both要求双工具；auto运行所有可用生产工具
 TOOL_MHCFLURRY="mhcflurry-predict"
 TOOL_NETMHCPAN="netMHCpan"
 ```
@@ -611,13 +714,18 @@ TOOL_NETMHCPAN="netMHCpan"
 可选:
   1. ANNOVAR txt，用于把ANNOVAR注释合并到新抗原表
   2. HLA_ALLELES，用于HLA结合预测
-  3. MHCflurry或NetMHCpan，用于正式binding预测
+  3. MHCflurry和NetMHCpan，用于双工具binding预测与共识分类
      MHCflurry首次使用需运行: mhcflurry-downloads fetch models_class1_presentation
 
 说明:
   RUN_HLA_BINDING=auto时找不到NetMHCpan/MHCflurry会跳过；设为true时缺失即停止。
   simple模式必须显式指定，只用于流程连通性测试，不作为正式binding预测。
 ```
+
+`*_hla_binding.tsv` 是统一共识表，`consensus_class` 会标记
+`both_strong`、`netmhcpan_only_strong`、`mhcflurry_only_strong`、
+`weak_supported` 等结果；两个工具的原始输出保存在同一目录。NetMHCpan
+需按DTU许可使用，默认下载许可不允许商业用途，商业部署前必须另行取得授权。
 
 模拟测试:
 
@@ -634,6 +742,14 @@ bash run_pipeline.sh --config testdata/mutect2/config_mutect2_aux_test.sh step 7
 # 严格VEP TMB回归测试（预期2条纳入、4条排除）
 bash run_pipeline.sh --config testdata/tmb/config_tmb_test.sh step 12
 ```
+
+## 报告与胚系模块文档
+
+- [当前报告能力、数据链路和解释边界](docs/current_report_capabilities_zh.md)
+- [肿瘤-正常配对WES综合报告Markdown样稿](docs/complete_wes_report_demo_zh.md)
+- [胚系遗传分析Markdown样稿](docs/germline_report_demo_zh.md)
+- [胚系分析模块说明](docs/germline_module_zh.md)
+- [node9内部BAM软链接与IGV/nginx服务](docs/internal_bam_browser_zh.md)
 
 ## 注意事项
 

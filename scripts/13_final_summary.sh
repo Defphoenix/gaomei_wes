@@ -18,6 +18,74 @@ CONFIG_FILE="${CONFIG_FILE:-${SCRIPT_DIR}/../config.sh}"
 source "${CONFIG_FILE}"
 source "${SCRIPT_DIR}/utils.sh"
 
+# Older generated projects predate the germline/educational report directories.
+# Keep step 13 able to summarize those projects without weakening set -u.
+DIR_GERMLINE="${DIR_GERMLINE:-${RESULT_DIR}/germline_interpretation}"
+DIR_EDUCATIONAL="${DIR_EDUCATIONAL:-${RESULT_DIR}/educational_traits}"
+
+generate_clinical_report() {
+    if [ "${RUN_CLINICAL_REPORT:-false}" != true ]; then
+        log_info "患者级临床报告未启用 (RUN_CLINICAL_REPORT=false)"
+        return 0
+    fi
+
+    if [ "${CALLER_MODE:-}" != "mutect2" ] && [ "${CALLER_MODE:-}" != "mt2" ]; then
+        log_warn "患者级临床报告当前仅支持配对Mutect2结果，已跳过"
+        return 0
+    fi
+    if [ -z "${TUMOR_SAMPLE_ID:-}" ] || [ -z "${NORMAL_SAMPLE_ID:-}" ]; then
+        log_warn "缺少TUMOR_SAMPLE_ID或NORMAL_SAMPLE_ID，无法生成配对临床报告"
+        return 0
+    fi
+
+    local delivery_script="${SCRIPT_DIR}/prepare_web_delivery.sh"
+    local project_root="${REPORT_PROJECT_DIR:-}"
+    local python_bin="${REPORT_PYTHON:-}"
+    local variant_table="${REPORT_VARIANT_TABLE:-}"
+    local -a report_cmd
+
+    if [ -z "${project_root}" ]; then
+        project_root="$(cd "${PROJECT_DIR}/.." && pwd)"
+    fi
+    if [ -z "${python_bin}" ]; then
+        if [ -n "${MAIN_ENV_PREFIX:-}" ] && [ -x "${MAIN_ENV_PREFIX}/bin/python" ]; then
+            python_bin="${MAIN_ENV_PREFIX}/bin/python"
+        else
+            python_bin="$(command -v python3 || true)"
+        fi
+    fi
+
+    if [ ! -x "${delivery_script}" ] || [ -z "${python_bin}" ] || [ ! -x "${python_bin}" ]; then
+        log_warn "临床报告依赖不完整: script=${delivery_script}, python=${python_bin:-未找到}"
+        [ "${CLINICAL_REPORT_REQUIRED:-false}" != true ] || return 1
+        return 0
+    fi
+
+    report_cmd=(
+        "${delivery_script}"
+        --project-dir "${project_root}"
+        --pair-id "${SAMPLE_ID}"
+        --tumor-id "${TUMOR_SAMPLE_ID}"
+        --normal-id "${NORMAL_SAMPLE_ID}"
+        --flank "${REPORT_FLANK:-500}"
+        --python "${python_bin}"
+    )
+    [ -z "${REPORT_PATIENT_NAME:-}" ] || report_cmd+=(--patient-name "${REPORT_PATIENT_NAME}")
+    [ -z "${REPORT_PATIENT_NO:-}" ] || report_cmd+=(--patient-no "${REPORT_PATIENT_NO}")
+    [ -z "${variant_table}" ] || report_cmd+=(--variant-table "${variant_table}")
+
+    log_info "生成患者级临床PDF、网页交付数据和IGV小BAM"
+    if "${report_cmd[@]}"; then
+        log_info "患者级报告目录: ${project_root}/results/${SAMPLE_ID}/report"
+        log_info "网页交付目录: ${project_root}/results/${SAMPLE_ID}/web_delivery"
+    elif [ "${CLINICAL_REPORT_REQUIRED:-false}" = true ]; then
+        log_error "患者级临床报告生成失败，且CLINICAL_REPORT_REQUIRED=true"
+        return 1
+    else
+        log_warn "患者级临床报告生成失败，但不影响已完成的分析结果"
+    fi
+}
+
 #---------------------------------------
 # 主函数
 #---------------------------------------
@@ -198,8 +266,12 @@ main() {
         local manual_vcf="${DIR_ANNOTATION}/${SAMPLE_ID}.vep.manual_filtered.vcf.gz"
         local manual_audit="${DIR_ANNOTATION}/${SAMPLE_ID}.vep.manual_filter_audit.tsv"
         local manual_summary="${DIR_ANNOTATION}/${SAMPLE_ID}.vep.manual_filter_summary.json"
+        local annotation_wide="${DIR_ANNOTATION}/${SAMPLE_ID}.annotations_wide.tsv"
+        local annotation_sources="${DIR_ANNOTATION}/${SAMPLE_ID}.annotation_sources.json"
         [ -f "${snpeff_vcf}" ] && echo "  SnpEff注释: ${snpeff_vcf}"
         [ -f "${vep_vcf}" ] && echo "  VEP注释: ${vep_vcf}"
+        [ -f "${annotation_wide}" ] && echo "  多数据库统一注释总表: ${annotation_wide}"
+        [ -f "${annotation_sources}" ] && echo "  注释来源与启用状态: ${annotation_sources}"
         if [ -f "${manual_vcf}" ]; then
             local manual_count
             manual_count=$(${TOOL_BCFTOOLS} view -H "${manual_vcf}" 2>/dev/null | wc -l || echo "N/A")
@@ -272,6 +344,23 @@ main() {
             else
                 echo "  新抗原分析: 未完成"
             fi
+            echo ""
+        fi
+
+        # Matched-normal germline and educational reports are generated in the
+        # independent germline branch and referenced by the paired report.
+        local germline_report="${GERMLINE_REPORT_MD:-${DIR_GERMLINE}/${SAMPLE_ID}.germline_report.md}"
+        local educational_report="${EDUCATIONAL_REPORT_MD:-${DIR_EDUCATIONAL}/${SAMPLE_ID}.educational_report.md}"
+        local educational_summary="${EDUCATIONAL_SUMMARY_JSON:-${DIR_EDUCATIONAL}/${SAMPLE_ID}.educational_summary.json}"
+        if [ -s "${germline_report}" ] || [ -s "${educational_report}" ]; then
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo "  [模块4c] 胚系遗传与遗传特征科普"
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo ""
+            [ ! -s "${germline_report}" ] || echo "  胚系遗传候选报告: ${germline_report}"
+            [ ! -s "${educational_report}" ] || echo "  遗传特征科普报告: ${educational_report}"
+            [ ! -s "${educational_summary}" ] || echo "  遗传特征结构化JSON: ${educational_summary}"
+            echo "  注: 胚系候选需专业人员复核；科普/PGS不构成诊断或生活方式建议。"
             echo ""
         fi
 
@@ -377,7 +466,7 @@ main() {
         echo "  结果根目录: ${RESULT_DIR}"
         echo ""
 
-        for dir_name in fastqc trimmed aligned bqsr hla_typing variants annotation neoantigen cnv sv msi coverage tmb summary multiqc; do
+        for dir_name in fastqc trimmed aligned bqsr hla_typing variants annotation germline_interpretation educational_traits neoantigen cnv sv msi coverage tmb summary multiqc; do
             local dir_path="${RESULT_DIR}/${dir_name}"
             if [ -d "${dir_path}" ]; then
                 echo "  [${dir_name}]"
@@ -385,6 +474,16 @@ main() {
                 echo ""
             fi
         done
+
+        if [ -n "${GERMLINE_REPORT_MD:-}" ]; then
+            echo "  [配对正常样本胚系报告]"
+            if [ -s "${GERMLINE_REPORT_MD}" ]; then
+                echo "    ${GERMLINE_REPORT_MD}"
+            else
+                echo "    未生成或未执行独立 germline 分支: ${GERMLINE_REPORT_MD}"
+            fi
+            echo ""
+        fi
 
         echo "=========================================================================="
         echo "  报告生成完毕"
@@ -397,6 +496,9 @@ main() {
     log_info "综合报告已生成: ${final_report}"
     echo ""
     cat "${final_report}"
+
+    # 配对分析结束时生成患者PDF、前端JSON/TSV及最终报告位点的小BAM。
+    generate_clinical_report
 }
 
 main "$@"

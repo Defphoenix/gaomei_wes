@@ -8,7 +8,7 @@
 # 测试用轻量默认值请使用 config_test.sh。
 #===============================================================================
 
-PIPELINE_VERSION="${PIPELINE_VERSION:-1.0.0}"
+PIPELINE_VERSION="${PIPELINE_VERSION:-3.0.0}"
 
 #---------------------------------------
 # 项目与样本
@@ -151,6 +151,10 @@ TOOL_TABIX="${TOOL_TABIX:-tabix}"
 TOOL_SNPEFF="${TOOL_SNPEFF:-${PROJECT_DIR}/scripts/run_snpeff_env.sh}"
 TOOL_SNPSIFT="${TOOL_SNPSIFT:-${PROJECT_DIR}/scripts/run_snpsift_env.sh}"
 TOOL_VEP="${TOOL_VEP:-${PROJECT_DIR}/scripts/run_vep_env.sh}"
+ANNOVAR_HOME="${ANNOVAR_HOME:-/PUBLIC/gomics/guofenghua/software/WES_pipline_software/annovar-current}"
+ANNOVAR_DB_DIR="${ANNOVAR_DB_DIR:-${ANNOVAR_HOME}/humandb}"
+TOOL_ANNOVAR_TABLE="${TOOL_ANNOVAR_TABLE:-${ANNOVAR_HOME}/table_annovar.pl}"
+TOOL_ANNOVAR_CONVERT="${TOOL_ANNOVAR_CONVERT:-${ANNOVAR_HOME}/convert2annovar.pl}"
 TOOL_NETMHCPAN="${TOOL_NETMHCPAN:-netMHCpan}"
 TOOL_MHCFLURRY="${TOOL_MHCFLURRY:-mhcflurry-predict}"
 MHCFLURRY_DATA_DIR="${MHCFLURRY_DATA_DIR:-}" # 可选；为空时使用MHCflurry默认模型目录
@@ -181,6 +185,18 @@ GATK_JAVA_MEM="8g"
 GATK_THREADS=2
 CALLER_MODE="haplotypecaller"
 
+# Germline calling keeps a per-sample gVCF so the same normal sample can later
+# participate in cohort joint genotyping without rerunning HaplotypeCaller.
+RUN_GERMLINE=false
+GERMLINE_INPUT_BAM=""
+GERMLINE_EMIT_GVCF=true
+GERMLINE_INTERVAL_PADDING=20
+GERMLINE_MIN_DP=10
+GERMLINE_MIN_GQ=20
+GERMLINE_MIN_ALT_READS=3
+GERMLINE_MIN_HET_ALLELE_BALANCE=0.20
+GERMLINE_MAX_HET_ALLELE_BALANCE=0.80
+
 PANEL_OF_NORMALS=""
 GERMLINE_RESOURCE_VCF="${GERMLINE_RESOURCE_VCF:-}"
 MUTECT2_CONTAMINATION_TABLE="${MUTECT2_CONTAMINATION_TABLE:-}"
@@ -205,6 +221,112 @@ SNPEFF_EXTRA_PARAMS=""
 RUN_VEP=true
 VEP_PLUGINS=""
 VEP_EXTRA_PARAMS=""
+
+#---------------------------------------
+# ANNOVAR与统一注释总表
+# VEP和ANNOVAR读取同一个过滤后VCF；二者结果按规范化变异键合并。
+#---------------------------------------
+RUN_ANNOVAR=true
+ANNOVAR_INPUT_VCF=""                     # 留空时按CALLER_MODE选择PASS VCF
+ANNOVAR_BUILDVER="hg38"
+ANNOVAR_PROTOCOLS="refGeneWithVer,avsnp151,dbscsnv11"
+ANNOVAR_OPERATIONS="g,f,f"
+ANNOVAR_OPTIONAL_PROTOCOLS=""
+ANNOVAR_OPTIONAL_OPERATIONS=""
+ANNOVAR_PROTOCOL_CONFIG="${ANNOVAR_PROTOCOL_CONFIG:-${ANNOVAR_DB_DIR}/annovar_protocols.env}"
+ANNOVAR_STRICT_DATABASES=false           # false: 缺失协议会跳过；true: 任一缺失即停止
+ANNOVAR_THREADS=2
+ANNOTATION_RESOURCE_REGISTRY="${ANNOTATION_RESOURCE_REGISTRY:-${REFERENCE_DIR}/annotation_resources.tsv}"
+RUN_EXTERNAL_ANNOTATION=true
+RUN_DBNSFP_ANNOTATION=false           # 4.7c原始资源格式异常；不要作为ANNOVAR协议直接调用
+RUN_DBSCSNV_ANNOTATION=true
+RUN_EXTERNAL_DBNSFP=false             # 需要独立校正BGZF+Tabix staging资源后才开启
+EXTERNAL_DBNSFP_DATABASE=""
+EXTERNAL_DBNSFP_INDEX=""
+EXTERNAL_DBNSFP_SCHEMA=""
+EXTERNAL_DBNSFP_TABIX="${TOOL_TABIX:-tabix}"
+ANNOTATION_STRICT_KEY_SET=true
+ANNOTATION_MIN_DBSNFP_TRANSCRIPT_MATCH_RATE=0
+ANNOTATION_REQUIRE_DBSNFP_TRANSCRIPT_SOURCE=false
+ANNOTATION_MAX_MISSING_FRACTION=1
+
+# OncoKB policy is defined before the API client is enabled. The token must be
+# injected at runtime (for example via a protected environment file).
+ONCOKB_REPORT_CANDIDATE_SOURCE="variant_interpretation"
+ONCOKB_REQUIRE_SOMATIC_PASS=true
+ONCOKB_ONCOTREE_CODE=""
+ONCOKB_TUMOR_CONTEXT_MODE="auto"       # auto: 有癌种=specific，无癌种=unknown
+RUN_ONCOKB=false
+ONCOKB_API_BASE_URL="https://www.oncokb.org"
+ONCOKB_API_TOKEN="${ONCOKB_API_TOKEN:-}" # 仅允许运行时环境变量；不要写入config
+ONCOKB_API_TOKEN_FILE="${ONCOKB_API_TOKEN_FILE:-}" # 推荐权限600的服务器私有文件
+ONCOKB_CACHE_DIR=""                    # 留空时使用当前结果annotation/oncokb_raw
+ONCOKB_TIMEOUT=60
+ONCOKB_REQUEST_DELAY=0.2
+ONCOKB_FAIL_ON_ERROR=false
+ONCOKB_CA_BUNDLE=""
+
+#---------------------------------------
+# 本地临床知识库
+# 精确位点数据库与基因层知识库分开标记，避免将基因-药物关联误判为用药证据。
+# dbNSFP 4.7c仍需单独完成完整性核验；PGS通过独立教育性面板可选接入。
+#---------------------------------------
+ANNOTATION_DATABASE_ROOT="${ANNOTATION_DATABASE_ROOT:-/PUBLIC/gomics/guofenghua/downloads/database}"
+RUN_KNOWLEDGE_ANNOTATION=true
+CIVIC_VCF="${CIVIC_VCF:-${ANNOTATION_DATABASE_ROOT}/civic/01-Jul-2026-civic_accepted.vcf}"
+DGIDB_INTERACTIONS_TSV="${DGIDB_INTERACTIONS_TSV:-${ANNOTATION_DATABASE_ROOT}/dgidb/interactions.tsv}"
+CLINPGX_CLINICAL_VARIANTS_ZIP="${CLINPGX_CLINICAL_VARIANTS_ZIP:-${ANNOTATION_DATABASE_ROOT}/clinpgx/clinicalVariants.zip}"
+CLINPGX_VARIANT_ANNOTATIONS_ZIP="${CLINPGX_VARIANT_ANNOTATIONS_ZIP:-${ANNOTATION_DATABASE_ROOT}/clinpgx/variantAnnotations.zip}"
+CLINPGX_DRUG_LABELS_ZIP="${CLINPGX_DRUG_LABELS_ZIP:-${ANNOTATION_DATABASE_ROOT}/clinpgx/drugLabels.zip}"
+CLINPGX_GUIDELINE_ANNOTATIONS_ZIP="${CLINPGX_GUIDELINE_ANNOTATIONS_ZIP:-${ANNOTATION_DATABASE_ROOT}/clinpgx/guidelineAnnotations.json.zip}"
+RUN_CLINPGX_INTERPRETATION=true
+MIM2GENE_TSV="${MIM2GENE_TSV:-${ANNOTATION_DATABASE_ROOT}/mim2gene/mim2gene.txt}"
+KNOWLEDGE_MAX_GENE_ITEMS=10
+# V2阶段1已准备dbNSFP 4.7c；5.3a不与4.7c混用。
+# PGS Catalog只用于生成经过审核的教育性小面板，不对全部评分文件逐样本计算。
+# 开启前确认 PGS_DATABASE_ROOT 中存在面板所需的 GRCh38 harmonized 文件。
+RUN_PGS_ANNOTATION=false
+PGS_DATABASE_ROOT="${PGS_DATABASE_ROOT:-${ANNOTATION_DATABASE_ROOT}/PGS_database}"
+PGS_METADATA_SCORES="${PGS_METADATA_SCORES:-${PGS_DATABASE_ROOT}/pgs_all_metadata_scores.csv}"
+PGS_PANEL_VERSION="${PGS_PANEL_VERSION:-educational-pgs-v1.0}"
+
+#---------------------------------------
+# 胚系遗传病解释
+# 结果仅作为自动化候选；正式临床分类必须由遗传学专业人员复核。
+#---------------------------------------
+RUN_GERMLINE_INTERPRETATION=false
+GERMLINE_ACMG_SF_GENES="${PROJECT_DIR}/resources/germline/acmg_sf_v3.3_genes.tsv"
+GERMLINE_ACMG_SF_BIALLELIC_GENES="${PROJECT_DIR}/resources/germline/acmg_sf_v3.3_biallelic_genes.txt"
+GERMLINE_TRAITS_FILE="${PROJECT_DIR}/resources/germline/educational_traits.tsv"
+GERMLINE_GENE_DISEASE_TSV=""             # 可选: gene,disease,inheritance,evidence,source
+GERMLINE_CONSENT_SECONDARY_FINDINGS=false
+GERMLINE_REPORT_VUS=false
+GERMLINE_MAX_POPULATION_AF=0.01
+GERMLINE_REPORT_MD=""
+GERMLINE_PATHOGENIC_TERMS="pathogenic,likely_pathogenic,pathogenic/likely_pathogenic"
+
+# ClinGen遗传肿瘤综合征候选。OMIM详细疾病注释需要合法获得的
+# genemap2.txt或morbidmap.txt；只有mim2gene时仅输出MIM基因编号。
+RUN_HEREDITARY_CANCER=true
+CLINGEN_CURATION_SUMMARY="${CLINGEN_CURATION_SUMMARY:-${ANNOTATION_DATABASE_ROOT}/ClinGen/Clingen-Curation-Activity-Summary-Report-2026-08-18.csv}"
+CLINGEN_EREPO="${CLINGEN_EREPO:-${ANNOTATION_DATABASE_ROOT}/ClinGen/erepo-tabbed.csv}"
+OMIM_MIM2GENE="${OMIM_MIM2GENE:-${ANNOTATION_DATABASE_ROOT}/mim2gene/mim2gene.txt}"
+OMIM_GENEMAP2="${OMIM_GENEMAP2:-${ANNOTATION_DATABASE_ROOT}/omim/genemap2.txt}"
+OMIM_MORBIDMAP="${OMIM_MORBIDMAP:-${ANNOTATION_DATABASE_ROOT}/omim/morbidmap.txt}"
+
+#---------------------------------------
+# 遗传特征科普与小型PGS面板
+# 对normal最终BAM的固定目标位点主动分型，不能将未覆盖位点当作参考型。
+# PGS默认只输出原始加权分；没有祖源匹配参考分布时不转换百分位/风险等级。
+#---------------------------------------
+RUN_EDUCATIONAL_TRAITS=false
+EDUCATIONAL_TRAIT_INPUT_BAM=""
+EDUCATIONAL_DIRECT_TRAITS="${PROJECT_DIR}/resources/germline/educational_traits.tsv"
+EDUCATIONAL_PGS_LOCI="${PROJECT_DIR}/resources/germline/educational_pgs_loci_v1.tsv"
+EDUCATIONAL_PGS_SCORES="${PROJECT_DIR}/resources/germline/educational_pgs_scores_v1.tsv"
+EDUCATIONAL_TRAIT_MIN_DP=10
+EDUCATIONAL_TRAIT_MIN_GQ=20
+EDUCATIONAL_PGS_MIN_CALL_RATE=0.80
 
 #---------------------------------------
 # VEP后人工体细胞硬过滤
@@ -242,9 +364,12 @@ NEOANTIGEN_PROTEIN_FASTA="${PROJECT_DIR}/reference/protein.fa"
 NEOANTIGEN_PEPTIDE_LENGTHS="8-15"         # peptide mer长度；支持 8-15 或 8,9,10,11,12,13,14,15
 NEOANTIGEN_PEPTIDE_FLANK=30               # 保留兼容旧参数；当前全mer生成不依赖该值
 HLA_ALLELES=""                            # 例如: HLA-A*02:01,HLA-B*07:02
-RUN_HLA_BINDING=false                     # 配置 HLA_ALLELES 后启用；auto优先netMHCpan，其次mhcflurry，最后simple测试模式
-HLA_BINDING_TOOL="auto"                   # auto/netmhcpan/mhcflurry/simple；生产推荐netMHCpan或mhcflurry
+RUN_HLA_BINDING=false                     # 配置HLA_ALLELES后启用；auto运行所有可用生产预测器
+HLA_BINDING_TOOL="auto"                   # auto/both/netmhcpan/mhcflurry/simple
 HLA_BINDING_PREDICTION_THRESHOLD_NM=500
+HLA_BINDING_STRONG_THRESHOLD_NM=50
+HLA_BINDING_NETMHCPAN_STRONG_RANK=0.5
+HLA_BINDING_NETMHCPAN_WEAK_RANK=2.0
 
 RUN_CNV=false                             # 测试时可关闭CNV
 RUN_SV=false                              # 测试时可关闭SV
@@ -272,6 +397,18 @@ TMB_VEP_CONSEQUENCES="missense_variant,stop_gained,stop_lost,start_lost,frameshi
 TMB_POPULATION_AF_FIELDS="MAX_AF,gnomADe_AF,gnomADg_AF,AF"
 
 #---------------------------------------
+# 患者级临床报告与网页交付包
+#---------------------------------------
+RUN_CLINICAL_REPORT=false                 # 配对项目生成器会为somatic配置启用
+CLINICAL_REPORT_REQUIRED=false            # true时报告生成失败会使步骤13失败
+REPORT_PROJECT_DIR=""                     # 分析项目根目录，不是其中的pipeline目录
+REPORT_VARIANT_TABLE=""                   # 留空时使用严格TMB纳入表
+REPORT_PATIENT_NAME=""
+REPORT_PATIENT_NO=""
+REPORT_FLANK=500                          # IGV小BAM位点上下游长度(bp)
+REPORT_PYTHON=""                         # 留空时优先使用主环境python
+
+#---------------------------------------
 # 输出目录
 #---------------------------------------
 RESULT_DIR="${PROJECT_DIR}/results"
@@ -289,6 +426,8 @@ DIR_COVERAGE="${RESULT_DIR}/coverage"
 DIR_TMB="${RESULT_DIR}/tmb"
 DIR_NEOANTIGEN="${RESULT_DIR}/neoantigen"
 DIR_HLA_TYPING="${RESULT_DIR}/hla_typing"
+DIR_GERMLINE="${RESULT_DIR}/germline_interpretation"
+DIR_EDUCATIONAL="${RESULT_DIR}/educational_traits"
 DIR_SUMMARY="${RESULT_DIR}/summary"
 DIR_MULTIQC="${RESULT_DIR}/multiqc"
 DIR_LOGS="${PROJECT_DIR}/logs"
@@ -307,6 +446,7 @@ SKIP_VARIANT_CALLING=false
 SKIP_VARIANT_FILTER=false
 SKIP_SNPEFF=true                          # 测试先跳过注释
 SKIP_VEP=true                             # 测试先跳过注释
+SKIP_ANNOVAR=true                         # 测试先跳过ANNOVAR；正式somatic项目启用
 SKIP_MANUAL_FILTER=false                  # 仅Mutect2且VEP启用时执行
 SKIP_NEOANTIGEN=true                      # 默认跳过；VEP完成后可单步运行 step 7d
 SKIP_CNV=true                             # 测试跳过CNV
@@ -314,5 +454,7 @@ SKIP_SV=true                              # 测试跳过SV
 SKIP_MSI=true                             # 测试跳过MSI
 SKIP_COVERAGE=false
 SKIP_TMB=false
+SKIP_GERMLINE_INTERPRETATION=false
+SKIP_EDUCATIONAL_TRAITS=false
 SKIP_SUMMARY=false
 SKIP_MULTIQC=true                         # 测试跳过MultiQC

@@ -52,23 +52,21 @@ main() {
         return 1
     fi
 
-    # 构建配置参数
-    local config_params="--bam=${input_bam} --referenceFasta=${REFERENCE_GENOME} --runDir=${manta_workdir}"
-
-    # 额外配置
-    if [ -n "${MANTA_CONFIG}" ] && [ -f "${MANTA_CONFIG}" ]; then
-        config_params="${config_params} --config=${MANTA_CONFIG}"
-    fi
-
     # 胚系模式 vs 体细胞模式
+    local config_params="--referenceFasta=${REFERENCE_GENOME} --runDir=${manta_workdir}"
     if [ "${SAMPLE_TYPE}" = "tumor" ] && [ -n "${NORMAL_BAM}" ] && [ -f "${NORMAL_BAM}" ]; then
         # 体细胞模式
         config_params="${config_params} --tumorBam=${input_bam} --normalBam=${NORMAL_BAM}"
         log_info "Manta体细胞模式 (tumor-normal配对)"
     else
         # 胚系模式
-        config_params="--bam=${input_bam} --referenceFasta=${REFERENCE_GENOME} --runDir=${manta_workdir}"
+        config_params="${config_params} --bam=${input_bam}"
         log_info "Manta胚系模式 (单样本)"
+    fi
+
+    # 额外配置
+    if [ -n "${MANTA_CONFIG}" ] && [ -f "${MANTA_CONFIG}" ]; then
+        config_params="${config_params} --config=${MANTA_CONFIG}"
     fi
 
     #---------------------------------------

@@ -1,0 +1,2 @@
+variant_key	gene	rsid	genotype	depth	gq	alt_reads	allele_fraction	consequence	hgvsc	hgvsp	clinvar_significance	clinvar_disease	clinvar_review_status	max_population_af	population_af_status	quality_status	quality_notes	annotation_source	release_status
+DEMO:BRCA1:1	BRCA1	rs80357914	0/1	86	99	42	0.488	frameshift_variant	NM_DEMO.1:c.68_69del	NP_DEMO.1:p.Glu23ValfsTer17	pathogenic；Pathogenic	BRCA1-related_cancer_predisposition	reviewed_by_expert_panel	1e-05	未超过通用候选阈值	通过	.	VEP+ANNOVAR+registered exact-match resources	未取得次要发现同意，禁止发布

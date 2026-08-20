@@ -41,3 +41,5 @@ dependencies:
   - pyyaml
   - pandas
   - openpyxl
+  - reportlab
+  - weasyprint

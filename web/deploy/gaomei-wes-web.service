@@ -1,0 +1,18 @@
+[Unit]
+Description=GaoMei WES Django portal
+After=network-online.target
+
+[Service]
+Type=simple
+User=wesweb
+Group=wesweb
+WorkingDirectory=/opt/gaomei_wes/web
+EnvironmentFile=/etc/gaomei-wes/web.env
+ExecStart=/opt/gaomei-wes-web-env/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 wes_portal.wsgi:application
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+

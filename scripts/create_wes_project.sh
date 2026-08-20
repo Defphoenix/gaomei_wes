@@ -21,6 +21,8 @@ REFERENCE_GENOME=""
 INTERVAL_BED=""
 CONDA_BASE="${CONDA_BASE:-${HOME}/miniforge3}"
 ENV_ROOT=""
+SOFTWARE_ROOT="${WES_SOFTWARE_ROOT:-/PUBLIC/gomics/guofenghua/software/WES_pipline_software}"
+ANNOTATION_DATABASE_ROOT="${WES_ANNOTATION_DATABASE_ROOT:-/PUBLIC/gomics/guofenghua/downloads/database}"
 MAIN_ENV_PREFIX_OVERRIDE=""
 VEP_ENV_PREFIX_OVERRIDE=""
 SNPEFF_ENV_PREFIX_OVERRIDE=""
@@ -57,6 +59,8 @@ Options:
   --interval-bed BED      WES target BED.
   --conda-base DIR        Conda base path. Default: ${CONDA_BASE}
   --env-root DIR          Root containing all WES conda environment prefixes.
+  --software-root DIR     Root containing annovar-current and netMHCpan-current.
+  --annotation-database-root DIR  Root containing ClinVar, gnomAD, CIViC and other local databases.
   --main-env-prefix DIR   Full path to big_wes_pipeline_env. Overrides --env-root for main tools.
   --vep-env-prefix DIR    Full path to wes_vep_env. Overrides --env-root for VEP.
   --snpeff-env-prefix DIR Full path to wes_snpeff_env. Overrides --env-root for SnpEff.
@@ -113,7 +117,7 @@ require_file() {
 
 find_r1() {
     local dir="$1"
-    find "${dir}" -type f \( \
+    find -L "${dir}" -type f \( \
         -name '*_R1_*.fastq.gz' -o -name '*_R1.fastq.gz' -o -name '*_1.fastq.gz' -o \
         -name '*_R1_*.fq.gz' -o -name '*_R1.fq.gz' -o -name '*_1.fq.gz' \
     \) | sort | head -1
@@ -157,11 +161,18 @@ copy_pipeline_code() {
         fi
         rsync -a \
             --exclude '.git/' \
+            --exclude '.codex_backups/' \
             --exclude '.DS_Store' \
+            --exclude 'audit/' \
             --exclude 'results/' \
             --exclude 'logs/' \
             --exclude 'cache/' \
             --exclude '.runtime/' \
+            --exclude 'web/' \
+            --exclude 'agent/' \
+            --exclude 'tests/' \
+            --exclude '__pycache__/' \
+            --exclude '*.pyc' \
             --exclude 'tmp_*/' \
             ${testdata_args} \
             "${SOURCE_PROJECT_DIR}/" "${target_pipeline}/"
@@ -196,6 +207,8 @@ while [ $# -gt 0 ]; do
         --interval-bed) INTERVAL_BED="$2"; shift 2 ;;
         --conda-base) CONDA_BASE="$2"; shift 2 ;;
         --env-root) ENV_ROOT="$2"; shift 2 ;;
+        --software-root) SOFTWARE_ROOT="$2"; shift 2 ;;
+        --annotation-database-root) ANNOTATION_DATABASE_ROOT="$2"; shift 2 ;;
         --main-env-prefix) MAIN_ENV_PREFIX_OVERRIDE="$2"; shift 2 ;;
         --vep-env-prefix) VEP_ENV_PREFIX_OVERRIDE="$2"; shift 2 ;;
         --snpeff-env-prefix) SNPEFF_ENV_PREFIX_OVERRIDE="$2"; shift 2 ;;
@@ -218,6 +231,8 @@ if [ "${MODE}" = "tumor-normal" ] || [ "${MODE}" = "tumor_normal" ] || [ "${MODE
         --copy-mode "${COPY_MODE}"
         --reference-dir "${REFERENCE_DIR}"
         --conda-base "${CONDA_BASE}")
+    cmd+=(--software-root "${SOFTWARE_ROOT}")
+    cmd+=(--annotation-database-root "${ANNOTATION_DATABASE_ROOT}")
     [ -n "${TUMOR_ID}" ] && cmd+=(--tumor-id "${TUMOR_ID}")
     [ -n "${NORMAL_ID}" ] && cmd+=(--normal-id "${NORMAL_ID}")
     [ -n "${REFERENCE_GENOME}" ] && cmd+=(--reference-genome "${REFERENCE_GENOME}")
@@ -368,6 +383,45 @@ MILLS_VCF="${REFERENCE_DIR}/Mills_and_1000G_gold_standard.indels.hg38.vcf.gz"
 KNOWN_INDELS_VCF="\${MILLS_VCF}"
 THOUSAND_G_VCF="${REFERENCE_DIR}/1000G_phase1.snps.high_confidence.hg38.vcf.gz"
 VEP_CACHE_DIR="${REFERENCE_DIR}/vep_cache"
+ANNOVAR_HOME="${SOFTWARE_ROOT}/annovar-current"
+ANNOVAR_DB_DIR="\${ANNOVAR_HOME}/humandb"
+TOOL_ANNOVAR_TABLE="\${ANNOVAR_HOME}/table_annovar.pl"
+ANNOVAR_PROTOCOL_CONFIG="\${ANNOVAR_DB_DIR}/annovar_protocols.env"
+ANNOTATION_RESOURCE_REGISTRY="${REFERENCE_DIR}/annotation_resources.tsv"
+ANNOTATION_DATABASE_ROOT="${ANNOTATION_DATABASE_ROOT}"
+RUN_KNOWLEDGE_ANNOTATION=true
+CIVIC_VCF="\${ANNOTATION_DATABASE_ROOT}/civic/01-Jul-2026-civic_accepted.vcf"
+DGIDB_INTERACTIONS_TSV="\${ANNOTATION_DATABASE_ROOT}/dgidb/interactions.tsv"
+CLINPGX_CLINICAL_VARIANTS_ZIP="\${ANNOTATION_DATABASE_ROOT}/clinpgx/clinicalVariants.zip"
+MIM2GENE_TSV="\${ANNOTATION_DATABASE_ROOT}/mim2gene/mim2gene.txt"
+RUN_DBNSFP_ANNOTATION=false
+RUN_DBSCSNV_ANNOTATION=true
+RUN_EXTERNAL_DBNSFP=false
+EXTERNAL_DBNSFP_DATABASE=""
+EXTERNAL_DBNSFP_INDEX=""
+EXTERNAL_DBNSFP_SCHEMA=""
+EXTERNAL_DBNSFP_TABIX="\${TOOL_TABIX:-tabix}"
+ANNOTATION_STRICT_KEY_SET=true
+ANNOTATION_MIN_DBSNFP_TRANSCRIPT_MATCH_RATE=0
+ANNOTATION_REQUIRE_DBSNFP_TRANSCRIPT_SOURCE=false
+ANNOTATION_MAX_MISSING_FRACTION=1
+ONCOKB_REPORT_CANDIDATE_SOURCE="variant_interpretation"
+ONCOKB_REQUIRE_SOMATIC_PASS=true
+ONCOKB_ONCOTREE_CODE=""
+RUN_ONCOKB=false
+ONCOKB_API_BASE_URL="https://www.oncokb.org"
+ONCOKB_API_TOKEN="\${ONCOKB_API_TOKEN:-}"
+ONCOKB_API_TOKEN_FILE="\${ONCOKB_API_TOKEN_FILE:-}"
+ONCOKB_CACHE_DIR=""
+ONCOKB_TIMEOUT=60
+ONCOKB_REQUEST_DELAY=0.2
+ONCOKB_FAIL_ON_ERROR=false
+ONCOKB_CA_BUNDLE=""
+RUN_PGS_ANNOTATION=false
+PGS_DATABASE_ROOT="\${ANNOTATION_DATABASE_ROOT}/PGS_database"
+PGS_METADATA_SCORES="\${PGS_DATABASE_ROOT}/pgs_all_metadata_scores.csv"
+PGS_PANEL_VERSION="educational-pgs-v1.0"
+TOOL_NETMHCPAN="${SOFTWARE_ROOT}/netMHCpan-current/netMHCpan"
 VEP_FASTA="\${REFERENCE_GENOME}"
 NEOANTIGEN_PROTEIN_FASTA="${REFERENCE_DIR}/protein/protein.fa"
 RUN_HLA_TYPING="auto"
@@ -392,13 +446,33 @@ DIR_COVERAGE="\${RESULT_DIR}/coverage"
 DIR_TMB="\${RESULT_DIR}/tmb"
 DIR_NEOANTIGEN="\${RESULT_DIR}/neoantigen"
 DIR_HLA_TYPING="\${RESULT_DIR}/hla_typing"
+DIR_GERMLINE="\${RESULT_DIR}/germline_interpretation"
+DIR_EDUCATIONAL="\${RESULT_DIR}/educational_traits"
 DIR_SUMMARY="\${RESULT_DIR}/summary"
 DIR_MULTIQC="\${RESULT_DIR}/multiqc"
 DIR_LOGS="${OUT_DIR}/logs"
 
 RUN_BQSR=true
+RUN_GERMLINE=true
+GERMLINE_INPUT_BAM="\${DIR_BQSR}/${SAMPLE_ID}.bqsr.bam"
+GERMLINE_EMIT_GVCF=true
 RUN_SNPEFF=false
 RUN_VEP=true
+RUN_ANNOVAR=true
+RUN_GERMLINE_INTERPRETATION=true
+GERMLINE_ACMG_SF_GENES="\${PIPELINE_DIR}/resources/germline/acmg_sf_v3.3_genes.tsv"
+GERMLINE_ACMG_SF_BIALLELIC_GENES="\${PIPELINE_DIR}/resources/germline/acmg_sf_v3.3_biallelic_genes.txt"
+GERMLINE_TRAITS_FILE="\${PIPELINE_DIR}/resources/germline/educational_traits.tsv"
+GERMLINE_GENE_DISEASE_TSV="${REFERENCE_DIR}/germline/gene_disease.tsv"
+GERMLINE_CONSENT_SECONDARY_FINDINGS=false
+RUN_EDUCATIONAL_TRAITS=true
+EDUCATIONAL_TRAIT_INPUT_BAM="\${GERMLINE_INPUT_BAM}"
+EDUCATIONAL_DIRECT_TRAITS="\${PIPELINE_DIR}/resources/germline/educational_traits.tsv"
+EDUCATIONAL_PGS_LOCI="\${PIPELINE_DIR}/resources/germline/educational_pgs_loci_v1.tsv"
+EDUCATIONAL_PGS_SCORES="\${PIPELINE_DIR}/resources/germline/educational_pgs_scores_v1.tsv"
+EDUCATIONAL_TRAIT_MIN_DP=10
+EDUCATIONAL_TRAIT_MIN_GQ=20
+EDUCATIONAL_PGS_MIN_CALL_RATE=0.80
 RUN_NEOANTIGEN=true
 RUN_HLA_BINDING=false
 RUN_CNV=false
@@ -410,6 +484,9 @@ RUN_TMB=false
 SKIP_BQSR=false
 SKIP_SNPEFF=true
 SKIP_VEP=false
+SKIP_ANNOVAR=false
+SKIP_GERMLINE_INTERPRETATION=false
+SKIP_EDUCATIONAL_TRAITS=false
 SKIP_NEOANTIGEN=true
 SKIP_CNV=true
 SKIP_SV=true

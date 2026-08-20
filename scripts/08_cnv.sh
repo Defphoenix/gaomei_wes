@@ -14,6 +14,10 @@ CONFIG_FILE="${CONFIG_FILE:-${SCRIPT_DIR}/../config.sh}"
 source "${CONFIG_FILE}"
 source "${SCRIPT_DIR}/utils.sh"
 
+# The CNVkit wrapper is a child process. Project config values are shell
+# variables by default, so export the dedicated prefix before invoking it.
+export ENV_ROOT CNV_ENV_PREFIX
+
 cnvkit_available() {
     [ -x "${TOOL_CNVKIT:-}" ] || command -v "${TOOL_CNVKIT:-cnvkit.py}" >/dev/null 2>&1
 }

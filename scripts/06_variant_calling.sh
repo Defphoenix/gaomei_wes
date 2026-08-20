@@ -22,7 +22,7 @@ source "${SCRIPT_DIR}/utils.sh"
 run_haplotypecaller() {
     local input_bam="$1"
     local output_vcf="${DIR_VARIANTS}/${SAMPLE_ID}.raw.vcf.gz"
-    local output_idx="${output_vcf}.tbi"
+    local output_gvcf="${DIR_VARIANTS}/${SAMPLE_ID}.raw.g.vcf.gz"
 
     # 构建区间参数 (使用 :- 语法防止变量未定义报错)
     local interval_param=""
@@ -33,23 +33,42 @@ run_haplotypecaller() {
         interval_param="-L ${INTERVAL_FILE}"
         log_info "使用BED文件限制区域: ${INTERVAL_FILE}"
     fi
+    if [ -n "${interval_param}" ]; then
+        interval_param="${interval_param} --interval-padding ${GERMLINE_INTERVAL_PADDING:-20}"
+    fi
 
-    # GATK HaplotypeCaller
-    # -R: 参考基因组
-    # -I: 输入BAM
-    # -O: 输出VCF
-    # -L: 限定分析区域 (外显子组分析推荐)
-    # --native-pair-hmm-threads: 线程数
-    run_cmd "GATK HaplotypeCaller 胚系变异检测" \
-        "${TOOL_GATK} --java-options \"-Xmx${GATK_JAVA_MEM}\" HaplotypeCaller" \
-        -R "${REFERENCE_GENOME}" \
-        -I "${input_bam}" \
-        -O "${output_vcf}" \
-        ${interval_param} \
-        --native-pair-hmm-threads ${GATK_THREADS} \
-        --dont-use-soft-clipped-bases \
-        -stand-call-conf 30 \
-        2>&1
+    if [ "${GERMLINE_EMIT_GVCF:-true}" = true ]; then
+        run_cmd "GATK HaplotypeCaller 生成胚系gVCF" \
+            "${TOOL_GATK} --java-options \"-Xmx${GATK_JAVA_MEM}\" HaplotypeCaller" \
+            -R "${REFERENCE_GENOME}" \
+            -I "${input_bam}" \
+            -O "${output_gvcf}" \
+            -ERC GVCF \
+            ${interval_param} \
+            --native-pair-hmm-threads ${GATK_THREADS} \
+            --dont-use-soft-clipped-bases \
+            2>&1
+        check_file "胚系gVCF" "${output_gvcf}" || return 1
+
+        run_cmd "GATK GenotypeGVCFs 单样本基因分型" \
+            "${TOOL_GATK} --java-options \"-Xmx${GATK_JAVA_MEM}\" GenotypeGVCFs" \
+            -R "${REFERENCE_GENOME}" \
+            -V "${output_gvcf}" \
+            -O "${output_vcf}" \
+            ${interval_param} \
+            2>&1
+    else
+        run_cmd "GATK HaplotypeCaller 胚系变异检测" \
+            "${TOOL_GATK} --java-options \"-Xmx${GATK_JAVA_MEM}\" HaplotypeCaller" \
+            -R "${REFERENCE_GENOME}" \
+            -I "${input_bam}" \
+            -O "${output_vcf}" \
+            ${interval_param} \
+            --native-pair-hmm-threads ${GATK_THREADS} \
+            --dont-use-soft-clipped-bases \
+            -stand-call-conf 30 \
+            2>&1
+    fi
 
     # 检查输出
     if [ ! -f "${output_vcf}" ]; then
@@ -58,6 +77,7 @@ run_haplotypecaller() {
     fi
 
     log_info "HaplotypeCaller完成! 原始VCF: ${output_vcf}"
+    [ ! -f "${output_gvcf}" ] || log_info "可用于联合分型的gVCF: ${output_gvcf}"
 }
 
 #---------------------------------------
@@ -170,9 +190,17 @@ main() {
 
     # 确定输入BAM (优先使用去重后的BAM)
     local input_bam
-    if [ -n "${TUMOR_BAM:-}" ] && bam_is_complete "${TUMOR_BAM}"; then
+    if { [ "${CALLER_MODE}" = haplotypecaller ] || [ "${CALLER_MODE}" = hc ]; } && \
+       [ -n "${GERMLINE_INPUT_BAM:-}" ] && bam_is_complete "${GERMLINE_INPUT_BAM}"; then
+        input_bam="${GERMLINE_INPUT_BAM}"
+        log_info "使用配置指定的Germline BAM: ${input_bam}"
+    elif [ -n "${TUMOR_BAM:-}" ] && bam_is_complete "${TUMOR_BAM}"; then
         input_bam="${TUMOR_BAM}"
         log_info "使用配置指定的Tumor BAM: ${input_bam}"
+    elif { [ "${CALLER_MODE}" = haplotypecaller ] || [ "${CALLER_MODE}" = hc ]; } && \
+         bam_is_complete "${DIR_BQSR}/${SAMPLE_ID}.bqsr.bam"; then
+        input_bam="${DIR_BQSR}/${SAMPLE_ID}.bqsr.bam"
+        log_info "使用BQSR BAM进行胚系检测: ${input_bam}"
     elif bam_is_complete "${DIR_ALIGNED}/${SAMPLE_ID}.dedup.bam"; then
         input_bam="${DIR_ALIGNED}/${SAMPLE_ID}.dedup.bam"
         log_info "使用去重后BAM: ${input_bam}"

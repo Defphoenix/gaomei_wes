@@ -1,0 +1,10 @@
+##fileformat=VCFv4.2
+##contig=<ID=chr17,length=83257441>
+##INFO=<ID=TLOD,Number=A,Type=Float,Description="Tumor log odds">
+##INFO=<ID=CSQ,Number=.,Type=String,Description="VEP. Format: Allele|Consequence|IMPACT|SYMBOL|Gene|Feature|Feature_type|BIOTYPE|HGVSc|HGVSp|CANONICAL|CLIN_SIG|MAX_AF">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths">
+##FORMAT=<ID=AF,Number=A,Type=Float,Description="Allele fraction">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Read depth">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	TUMOR	NORMAL
+chr17	7674220	.	C	T	.	PASS	TLOD=12.4;CSQ=T|missense_variant|MODERATE|TP53|ENSG00000141510|ENST00000269305|Transcript|protein_coding|ENST00000269305.9:c.743G>A|ENSP00000269305.4:p.Arg248Gln|YES|Pathogenic|0.00001	GT:AD:AF:DP	0/1:90,10:0.10:100	0/0:100,0:0.00:100

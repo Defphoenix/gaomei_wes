@@ -1,0 +1,3 @@
+trait_id	trait_name	gene	rsid	genotype	effect_allele_dosage	interpretation	evidence_level	caution	source
+ALCOHOL_ALDH2	酒精代谢相关特征（乙醛代谢）	ALDH2	rs671	0/1	1	携带一个ALDH2功能降低相关等位基因，饮酒后乙醛清除能力可能下降。	高	该结果不代表安全饮酒量；饮酒仍会增加多种疾病风险。	ClinVar/ClinPGx/人工审核知识库
+ALCOHOL_ADH1B	酒精代谢相关特征（乙醇氧化）	ADH1B	rs1229984	1/1	2	携带两个ADH1B较快乙醇氧化相关等位基因，乙醇转化为乙醛的速度很可能较快。	中高	不能仅凭该位点判断酒量、酒精依赖或饮酒安全性。	GWAS Catalog/ClinPGx/人工审核知识库

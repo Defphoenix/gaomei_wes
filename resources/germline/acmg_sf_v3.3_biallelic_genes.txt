@@ -1,0 +1,11 @@
+# ACMG SF v3.3 genes whose reportable condition requires biallelic findings.
+# Gene-specific reporting guidance remains authoritative.
+ATP7B
+BTD
+CASQ2
+CYP27A1
+GAA
+HFE
+MUTYH
+RPE65
+TRDN

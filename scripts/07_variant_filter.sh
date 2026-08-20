@@ -62,16 +62,28 @@ filter_haplotypecaller() {
         -I "${filtered_indel}" \
         -O "${final_vcf}"
 
-    # 4. 提取 PASS 位点
+    # 4. 提取位点级PASS，并执行单样本基因型质量过滤。
+    # GATK硬过滤评价的是位点证据；DP/GQ/ALT reads属于样本基因型证据，
+    # 两层必须分开记录，避免低质量基因型进入遗传病解释。
+    local site_pass_vcf="${DIR_VARIANTS}/${SAMPLE_ID}.site_pass.vcf.gz"
     local pass_vcf="${DIR_VARIANTS}/${SAMPLE_ID}.pass.vcf.gz"
-    log_info "执行: 提取PASS位点"
-    ${TOOL_BCFTOOLS} view -f PASS -Oz -o "${pass_vcf}" "${final_vcf}"
+    log_info "执行: 提取位点级PASS"
+    ${TOOL_BCFTOOLS} view -f PASS -Oz -o "${site_pass_vcf}" "${final_vcf}"
+
+    local genotype_filter
+    genotype_filter="FMT/DP>=${GERMLINE_MIN_DP:-10} && FMT/GQ>=${GERMLINE_MIN_GQ:-20} && FMT/AD[0:1]>=${GERMLINE_MIN_ALT_READS:-3} && FMT/AD[0:1]/FMT/DP>=${GERMLINE_MIN_HET_ALLELE_BALANCE:-0.20}"
+    log_info "执行: 胚系基因型质量过滤 (${genotype_filter})"
+    ${TOOL_BCFTOOLS} view \
+        -i "${genotype_filter}" \
+        -Oz -o "${pass_vcf}" \
+        "${site_pass_vcf}"
 
     # 5. 建立索引并清理
     ${TOOL_BCFTOOLS} index -t "${pass_vcf}"
     rm -f "${snp_vcf}" "${indel_vcf}" "${filtered_snp}" "${filtered_indel}" "${final_vcf}"
     
-    log_info "变异过滤完成! 最终结果: ${pass_vcf}"
+    log_info "位点级PASS结果: ${site_pass_vcf}"
+    log_info "高可信胚系结果: ${pass_vcf}"
 }
 
 #---------------------------------------

@@ -9,5 +9,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install web test dependencies
+        run: python -m pip install -r web/requirements.txt
       - name: Run shell and parser regressions
         run: bash scripts/run_code_tests.sh
+      - name: Run Django portal tests
+        working-directory: web
+        run: python manage.py test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/frontend-react/package-lock.json
+      - name: Build React analysis portal
+        working-directory: web/frontend-react
+        run: npm ci && npm run build

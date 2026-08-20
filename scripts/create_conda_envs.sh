@@ -205,6 +205,9 @@ echo "[INFO] solver args: ${SOLVER_ARGS}"
 mkdir -p "${ENV_ROOT}"
 
 run_create "big_wes_pipeline_env" "wes_env_version01.yml"
+bash "${PROJECT_DIR}/scripts/install_report_resources.sh" \
+    --env-prefix "${ENV_ROOT}/big_wes_pipeline_env" \
+    --mamba "${MAMBA_BIN}"
 run_create "wes_vep_env" "wes_vep_env.yml"
 run_create "wes_snpeff_env" "wes_snpeff_env.yml"
 write_manifest "big_wes_pipeline_env" "wes_env_version01.yml"

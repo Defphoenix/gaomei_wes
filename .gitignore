@@ -12,6 +12,17 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .runtime/
+web/db.sqlite3
+web/media/
+web/staticfiles/
+web/frontend-react/node_modules/
+web/frontend-react/node_modules
+web/frontend-react/dist/
+web/frontend-react/*.tsbuildinfo
+!web/frontend-react/package.json
+!web/frontend-react/package-lock.json
+agent/*.token
+agent/config.json
 
 # Pipeline runtime outputs
 logs/
@@ -62,6 +73,8 @@ rference_data/
 *.zip
 *.html
 *.json
+!web/frontend-react/package.json
+!web/frontend-react/package-lock.json
 
 # Conda / environment prefixes
 .conda/

@@ -39,6 +39,11 @@ main() {
     local peptide_table="${DIR_NEOANTIGEN}/${SAMPLE_ID}_neoantigen_peptides.tsv"
     local fasta_dir="${DIR_NEOANTIGEN}/fasta_by_mer"
     local binding_out="${DIR_NEOANTIGEN}/${SAMPLE_ID}_hla_binding.tsv"
+    local annovar_txt="${NEOANTIGEN_ANNOVAR_TXT:-}"
+    if [ -z "${annovar_txt}" ] && \
+       [ -s "${DIR_ANNOTATION}/${SAMPLE_ID}.annovar.${ANNOVAR_BUILDVER:-hg38}_multianno.txt" ]; then
+        annovar_txt="${DIR_ANNOTATION}/${SAMPLE_ID}.annovar.${ANNOVAR_BUILDVER:-hg38}_multianno.txt"
+    fi
 
     mkdir -p "${DIR_NEOANTIGEN}" "${DIR_LOGS}"
 
@@ -55,7 +60,7 @@ main() {
         --protein-table "${protein_table}" \
         --peptide-table "${peptide_table}" \
         --fasta-dir "${fasta_dir}" \
-        ${NEOANTIGEN_ANNOVAR_TXT:+--annovar-txt "${NEOANTIGEN_ANNOVAR_TXT}"} \
+        ${annovar_txt:+--annovar-txt "${annovar_txt}"} \
         --sample "${SAMPLE_ID}" \
         --lengths "${NEOANTIGEN_PEPTIDE_LENGTHS:-8,9,10,11,12,13,14,15}" \
         --flank "${NEOANTIGEN_PEPTIDE_FLANK:-30}"
@@ -108,7 +113,10 @@ main() {
         --tool "${HLA_BINDING_TOOL:-auto}" \
         --netmhcpan-bin "${TOOL_NETMHCPAN:-netMHCpan}" \
         --mhcflurry-bin "${TOOL_MHCFLURRY:-mhcflurry-predict}" \
-        --threshold-nm "${HLA_BINDING_PREDICTION_THRESHOLD_NM:-500}"
+        --threshold-nm "${HLA_BINDING_PREDICTION_THRESHOLD_NM:-500}" \
+        --strong-threshold-nm "${HLA_BINDING_STRONG_THRESHOLD_NM:-50}" \
+        --netmhcpan-strong-rank "${HLA_BINDING_NETMHCPAN_STRONG_RANK:-0.5}" \
+        --netmhcpan-weak-rank "${HLA_BINDING_NETMHCPAN_WEAK_RANK:-2.0}"
 
     log_info "新抗原分析完成!"
     log_info "候选肽FASTA: ${output_fasta}"
@@ -117,6 +125,7 @@ main() {
     log_info "突变蛋白明细表: ${protein_table}"
     log_info "候选肽明细表: ${peptide_table}"
     log_info "HLA结合预测: ${binding_out}"
+    log_info "共识分类: both_strong / netmhcpan_only_strong / mhcflurry_only_strong / weak_supported"
 }
 
 main "$@"

@@ -1,0 +1,36 @@
+module	field_prefix_or_field	source	meaning	status	report_use
+evidence	variant_key	pipeline	规范化GRCh38变异键	已接入	专业/患者
+evidence	CHROM/POS/REF/ALT	VCF	坐标和等位基因	已接入	专业/患者
+evidence	VCF_TLOD	Mutect2	肿瘤候选证据分数	已接入	专业
+evidence	VCF_TUMOR_DP/AD/ALT_reads/AF	VCF	肿瘤深度和ALT支持	已接入	专业/患者
+evidence	VCF_NORMAL_DP/AD/ALT_reads/AF	VCF	正常样本对照证据	已接入	专业/患者
+evidence	VCF_TUMOR_F1R2/F2R1/SB	VCF	肿瘤方向和链偏倚审计	已接入	专业
+vep	VEP_SYMBOL/VEP_Gene	Ensembl VEP 115	基因符号和Ensembl基因	已接入	专业/患者
+vep	VEP_Feature/VEP_BIOTYPE	Ensembl VEP 115	转录本和转录本类型	已接入	专业
+vep	VEP_Consequence/VEP_IMPACT	Ensembl VEP 115	功能后果和影响等级	已接入	专业/患者
+vep	VEP_HGVSc/VEP_HGVSp	Ensembl VEP 115	核酸和蛋白HGVS	已接入	专业/患者
+vep	VEP_CANONICAL/VEP_MANE_SELECT	Ensembl VEP 115	主转录本和MANE标志	已接入	专业/患者
+vep	VEP_SIFT/VEP_PolyPhen	Ensembl VEP 115	错义功能预测	按变异适用	专业
+vep	VEP_MAX_AF/gnomADe_AF/gnomADg_AF	VEP cache	VEP缓存频率	已接入	专业/患者
+vep	VEP_Existing_variation	Ensembl VEP 115	已有变异编号	已接入	专业/患者
+vep	VEP_PUBMED	Ensembl VEP 115	相关PMID列表	已接入但未展开	专业
+annovar	ANNOVAR_Func.refGeneWithVer	ANNOVAR	RefSeq区域功能	已接入	专业/患者
+annovar	ANNOVAR_Gene.refGeneWithVer	ANNOVAR	RefSeq基因	已接入	专业/患者
+annovar	ANNOVAR_ExonicFunc.refGeneWithVer	ANNOVAR	外显子功能	已接入	专业/患者
+annovar	ANNOVAR_AAChange.refGeneWithVer	ANNOVAR	RefSeq氨基酸改变	已接入	专业/患者
+annovar	ANNOVAR_avsnp151	ANNOVAR	dbSNP rsID	按数据库完整性启用	专业/患者
+annovar	ANNOVAR_dbscSNV_ADA_SCORE/RF_SCORE	ANNOVAR dbscSNV11	剪接预测分数	可选	专业
+external	EXTERNAL_CLINVAR_*	ClinVar VCF	临床意义、疾病和review	已接入	专业/患者
+external	EXTERNAL_GNOMAD_*	gnomAD	人群频率和计数	已接入	专业/患者
+external	EXTERNAL_1000G_*	1000 Genomes	分人群频率	已接入	专业/患者
+external	EXTERNAL_TOGOVAR_*	TogoVar	东亚频率	已接入	专业/患者
+external	EXTERNAL_CHINAMAP_*	ChinaMAP	中国人群频率	视文件完整性	专业/患者
+knowledge	KNOWLEDGE_CIVIC_*	CIViC	癌症知识、疗法和证据等级	已接入但多为基因级	专业/患者
+knowledge	KNOWLEDGE_DGIDB_*	DGIdb	基因-药物相互作用	已接入但为基因级	专业
+knowledge	KNOWLEDGE_CLINPGX_*	ClinPGx	rsID药物基因组学	已接入	专业/患者
+knowledge	KNOWLEDGE_OMIM_*	mim2gene/OMIM映射	基因与MIM编号	已接入但不完整	专业
+planned	DBNSFP_*	dbNSFP 4.7c	CADD/REVEL/保守性/功能预测	尚未完整接入	专业/患者
+clinical	ONCOKB_*	OncoKB API	致癌性、功能、热点、治疗/耐药/诊断/预后等级、药物、癌种、文献、版本和完整原始响应	已接入，需运行时token和癌种代码	专业/患者
+planned	COSMIC_*	COSMIC	热点、复发频率、癌种和文献	尚未接入	专业/患者
+planned	LITERATURE_*	VEP/ClinVar/CIViC/OncoKB/COSMIC	标题、期刊、年份、DOI和证据摘要	尚未接入	专业/患者
+pgs	PGS_* / educational_traits	PGS Catalog	胚系多基因评分和遗传特征科普	代码已接入，默认关闭	患者/科普

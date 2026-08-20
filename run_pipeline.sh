@@ -46,7 +46,7 @@ source "${CONFIG_FILE}"
 source "${PROJECT_DIR}/scripts/utils.sh"
 
 PIPELINE_START_TIME=$(date +%s)
-STEP_ORDER="1 2 3 4 5 5b 5c 5d 6 7 7b 7c 7e 7d 8 9 10 11 12 13"
+STEP_ORDER="1 2 3 4 5 5b 5c 5d 6 7 7b 7c 7f 7g 7h 7e 7d 8 9 10 11 12 13"
 
 step_script() {
     case "$1" in
@@ -62,6 +62,9 @@ step_script() {
         7) echo "07_variant_filter.sh" ;;
         7b) echo "07b_snpeff.sh" ;;
         7c) echo "07c_vep.sh" ;;
+        7f) echo "07f_annovar_merge.sh" ;;
+        7g) echo "07g_germline_interpretation.sh" ;;
+        7h) echo "07h_educational_traits.sh" ;;
         7e) echo "07e_manual_filter.sh" ;;
         7d) echo "07d_neoantigen.sh" ;;
         8) echo "08_cnv.sh" ;;
@@ -88,6 +91,9 @@ step_name() {
         7) echo "变异过滤" ;;
         7b) echo "SnpEff 功能注释" ;;
         7c) echo "VEP 功能注释" ;;
+        7f) echo "ANNOVAR注释与VEP统一总表" ;;
+        7g) echo "胚系遗传病与遗传特征解释" ;;
+        7h) echo "遗传特征科普与小型PGS主动分型" ;;
         7e) echo "VEP后人工体细胞硬过滤" ;;
         7d) echo "新抗原候选肽生成与HLA结合预测" ;;
         8) echo "CNV拷贝数分析 (CNVkit) / 深度QC (mosdepth)" ;;
@@ -299,6 +305,7 @@ show_status() {
             show_file_status "Binding alleles" "${DIR_HLA_TYPING}/${SAMPLE_ID}_hla_binding_alleles.txt"
             ;;
         6)
+            show_file_status "HC gVCF" "${DIR_VARIANTS}/${SAMPLE_ID}.raw.g.vcf.gz"
             show_file_status "HC raw VCF" "${DIR_VARIANTS}/${SAMPLE_ID}.raw.vcf.gz"
             show_file_status "Mutect2 raw" "${DIR_VARIANTS}/${SAMPLE_ID}.mutect2.raw.vcf.gz"
             show_file_status "Mutect2 F1R2" "${DIR_VARIANTS}/${SAMPLE_ID}.mutect2.f1r2.tar.gz"
@@ -314,6 +321,27 @@ show_status() {
         7c)
             show_file_status "VEP VCF" "${DIR_ANNOTATION}/${SAMPLE_ID}.vep.vcf.gz"
             show_file_status "VEP TSV" "${DIR_ANNOTATION}/${SAMPLE_ID}.vep.tsv"
+            ;;
+        7f)
+            show_file_status "ANNOVAR multianno" "${DIR_ANNOTATION}/${SAMPLE_ID}.annovar.${ANNOVAR_BUILDVER:-hg38}_multianno.txt"
+            show_file_status "统一注释总表" "${DIR_ANNOTATION}/${SAMPLE_ID}.annotations_wide.tsv"
+            show_file_status "注释来源清单" "${DIR_ANNOTATION}/${SAMPLE_ID}.annotation_sources.json"
+            ;;
+        7g)
+            show_file_status "胚系全表" "${DIR_GERMLINE}/${SAMPLE_ID}.germline_all.tsv"
+            show_file_status "单基因病候选" "${DIR_GERMLINE}/${SAMPLE_ID}.monogenic_candidates.tsv"
+            show_file_status "ACMG SF候选" "${DIR_GERMLINE}/${SAMPLE_ID}.acmg_sf_candidates.tsv"
+            show_file_status "携带者候选" "${DIR_GERMLINE}/${SAMPLE_ID}.carrier_candidates.tsv"
+            show_file_status "遗传特征科普" "${DIR_GERMLINE}/${SAMPLE_ID}.educational_traits.tsv"
+            show_file_status "胚系Markdown报告" "${DIR_GERMLINE}/${SAMPLE_ID}.germline_report.md"
+            ;;
+        7h)
+            show_file_status "科普分型VCF" "${DIR_EDUCATIONAL}/${SAMPLE_ID}.educational.genotyped.vcf.gz"
+            show_file_status "单位点科普" "${DIR_EDUCATIONAL}/${SAMPLE_ID}.educational_direct_traits.tsv"
+            show_file_status "PGS位点明细" "${DIR_EDUCATIONAL}/${SAMPLE_ID}.educational_pgs_loci.tsv"
+            show_file_status "PGS评分" "${DIR_EDUCATIONAL}/${SAMPLE_ID}.educational_pgs_scores.tsv"
+            show_file_status "科普JSON" "${DIR_EDUCATIONAL}/${SAMPLE_ID}.educational_summary.json"
+            show_file_status "科普Markdown" "${DIR_EDUCATIONAL}/${SAMPLE_ID}.educational_report.md"
             ;;
         7e)
             show_file_status "人工过滤VEP VCF" "${DIR_ANNOTATION}/${SAMPLE_ID}.vep.manual_filtered.vcf.gz"
@@ -348,6 +376,9 @@ show_status() {
             show_file_status "Mutect2 PASS" "${DIR_VARIANTS}/${SAMPLE_ID}.mutect2.pass.vcf.gz"
             show_file_status "Contamination" "${DIR_VARIANTS}/${SAMPLE_ID}.mutect2.contamination.table"
             show_file_status "VEP VCF" "${DIR_ANNOTATION}/${SAMPLE_ID}.vep.vcf.gz"
+            show_file_status "统一注释总表" "${DIR_ANNOTATION}/${SAMPLE_ID}.annotations_wide.tsv"
+            show_file_status "胚系Markdown报告" "${DIR_GERMLINE}/${SAMPLE_ID}.germline_report.md"
+            show_file_status "遗传特征科普" "${DIR_EDUCATIONAL}/${SAMPLE_ID}.educational_summary.json"
             show_file_status "人工过滤VEP VCF" "${DIR_ANNOTATION}/${SAMPLE_ID}.vep.manual_filtered.vcf.gz"
             show_file_status "neo FASTA" "${DIR_NEOANTIGEN}/${SAMPLE_ID}_neoantigen_peptides.fa"
             show_file_status "CNV call" "${DIR_CNV}/${SAMPLE_ID}.call.cns"
@@ -357,7 +388,7 @@ show_status() {
             show_file_status "summary" "${DIR_SUMMARY}/${SAMPLE_ID}_final_report.txt"
             ;;
         *)
-            log_warn "目前 status 内置 all、5d、6、7、7c、7e、7d、8、9、12；步骤 ${step_id} 可直接检查对应结果目录"
+            log_warn "目前 status 内置 all、5d、6、7、7c、7f、7g、7h、7e、7d、8、9、12；步骤 ${step_id} 可直接检查对应结果目录"
             ;;
     esac
 }

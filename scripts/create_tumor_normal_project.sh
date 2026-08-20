@@ -18,6 +18,8 @@ REFERENCE_GENOME=""
 INTERVAL_BED=""
 CONDA_BASE="${CONDA_BASE:-${HOME}/miniforge3}"
 ENV_ROOT=""
+SOFTWARE_ROOT="${WES_SOFTWARE_ROOT:-/PUBLIC/gomics/guofenghua/software/WES_pipline_software}"
+ANNOTATION_DATABASE_ROOT="${WES_ANNOTATION_DATABASE_ROOT:-/PUBLIC/gomics/guofenghua/downloads/database}"
 MAIN_ENV_PREFIX_OVERRIDE=""
 VEP_ENV_PREFIX_OVERRIDE=""
 SNPEFF_ENV_PREFIX_OVERRIDE=""
@@ -46,6 +48,8 @@ Options:
   --interval-bed BED          WES target BED.
   --conda-base DIR            Conda base path. Default: ${CONDA_BASE}
   --env-root DIR              Root containing all WES conda environment prefixes.
+  --software-root DIR         Root containing annovar-current and netMHCpan-current.
+  --annotation-database-root DIR  Root containing ClinVar, gnomAD, CIViC and other local databases.
   --main-env-prefix DIR       Full path to big_wes_pipeline_env. Overrides --env-root for main tools.
   --vep-env-prefix DIR        Full path to wes_vep_env. Overrides --env-root for VEP.
   --snpeff-env-prefix DIR     Full path to wes_snpeff_env. Overrides --env-root for SnpEff.
@@ -138,11 +142,18 @@ copy_pipeline_code() {
         fi
         rsync -a \
             --exclude '.git/' \
+            --exclude '.codex_backups/' \
             --exclude '.DS_Store' \
+            --exclude 'audit/' \
             --exclude 'results/' \
             --exclude 'logs/' \
             --exclude 'cache/' \
             --exclude '.runtime/' \
+            --exclude 'web/' \
+            --exclude 'agent/' \
+            --exclude 'tests/' \
+            --exclude '__pycache__/' \
+            --exclude '*.pyc' \
             --exclude 'tmp_*/' \
             ${testdata_args} \
             "${SOURCE_PROJECT_DIR}/" "${target_pipeline}/"
@@ -174,6 +185,8 @@ while [ $# -gt 0 ]; do
         --interval-bed) INTERVAL_BED="$2"; shift 2 ;;
         --conda-base) CONDA_BASE="$2"; shift 2 ;;
         --env-root) ENV_ROOT="$2"; shift 2 ;;
+        --software-root) SOFTWARE_ROOT="$2"; shift 2 ;;
+        --annotation-database-root) ANNOTATION_DATABASE_ROOT="$2"; shift 2 ;;
         --main-env-prefix) MAIN_ENV_PREFIX_OVERRIDE="$2"; shift 2 ;;
         --vep-env-prefix) VEP_ENV_PREFIX_OVERRIDE="$2"; shift 2 ;;
         --snpeff-env-prefix) SNPEFF_ENV_PREFIX_OVERRIDE="$2"; shift 2 ;;
@@ -233,8 +246,9 @@ TUMOR_DATA_DIR="${OUT_DIR}/data/${TUMOR_ID}"
 NORMAL_DATA_DIR="${OUT_DIR}/data/${NORMAL_ID}"
 TUMOR_RESULT_DIR="${OUT_DIR}/results/${TUMOR_ID}"
 NORMAL_RESULT_DIR="${OUT_DIR}/results/${NORMAL_ID}"
+GERMLINE_RESULT_DIR="${NORMAL_RESULT_DIR}/germline"
 SOMATIC_RESULT_DIR="${OUT_DIR}/results/${PAIR_ID}"
-mkdir -p "${CONFIG_DIR}" "${TUMOR_DATA_DIR}" "${NORMAL_DATA_DIR}" "${TUMOR_RESULT_DIR}" "${NORMAL_RESULT_DIR}" "${SOMATIC_RESULT_DIR}" "${OUT_DIR}/logs"
+mkdir -p "${CONFIG_DIR}" "${TUMOR_DATA_DIR}" "${NORMAL_DATA_DIR}" "${TUMOR_RESULT_DIR}" "${NORMAL_RESULT_DIR}" "${GERMLINE_RESULT_DIR}" "${SOMATIC_RESULT_DIR}" "${OUT_DIR}/logs"
 
 copy_pipeline_code "${PIPELINE_DIR}"
 
@@ -392,6 +406,45 @@ MILLS_VCF="${REFERENCE_DIR}/Mills_and_1000G_gold_standard.indels.hg38.vcf.gz"
 KNOWN_INDELS_VCF="\${MILLS_VCF}"
 THOUSAND_G_VCF="${REFERENCE_DIR}/1000G_phase1.snps.high_confidence.hg38.vcf.gz"
 VEP_CACHE_DIR="${REFERENCE_DIR}/vep_cache"
+ANNOVAR_HOME="${SOFTWARE_ROOT}/annovar-current"
+ANNOVAR_DB_DIR="\${ANNOVAR_HOME}/humandb"
+TOOL_ANNOVAR_TABLE="\${ANNOVAR_HOME}/table_annovar.pl"
+ANNOVAR_PROTOCOL_CONFIG="\${ANNOVAR_DB_DIR}/annovar_protocols.env"
+ANNOTATION_RESOURCE_REGISTRY="${REFERENCE_DIR}/annotation_resources.tsv"
+ANNOTATION_DATABASE_ROOT="${ANNOTATION_DATABASE_ROOT}"
+RUN_KNOWLEDGE_ANNOTATION=true
+CIVIC_VCF="\${ANNOTATION_DATABASE_ROOT}/civic/01-Jul-2026-civic_accepted.vcf"
+DGIDB_INTERACTIONS_TSV="\${ANNOTATION_DATABASE_ROOT}/dgidb/interactions.tsv"
+CLINPGX_CLINICAL_VARIANTS_ZIP="\${ANNOTATION_DATABASE_ROOT}/clinpgx/clinicalVariants.zip"
+MIM2GENE_TSV="\${ANNOTATION_DATABASE_ROOT}/mim2gene/mim2gene.txt"
+RUN_DBNSFP_ANNOTATION=false
+RUN_DBSCSNV_ANNOTATION=true
+RUN_EXTERNAL_DBNSFP=false
+EXTERNAL_DBNSFP_DATABASE=""
+EXTERNAL_DBNSFP_INDEX=""
+EXTERNAL_DBNSFP_SCHEMA=""
+EXTERNAL_DBNSFP_TABIX="\${TOOL_TABIX:-tabix}"
+ANNOTATION_STRICT_KEY_SET=true
+ANNOTATION_MIN_DBSNFP_TRANSCRIPT_MATCH_RATE=0
+ANNOTATION_REQUIRE_DBSNFP_TRANSCRIPT_SOURCE=false
+ANNOTATION_MAX_MISSING_FRACTION=1
+ONCOKB_REPORT_CANDIDATE_SOURCE="variant_interpretation"
+ONCOKB_REQUIRE_SOMATIC_PASS=true
+ONCOKB_ONCOTREE_CODE=""
+RUN_ONCOKB=false
+ONCOKB_API_BASE_URL="https://www.oncokb.org"
+ONCOKB_API_TOKEN="\${ONCOKB_API_TOKEN:-}"
+ONCOKB_API_TOKEN_FILE="\${ONCOKB_API_TOKEN_FILE:-}"
+ONCOKB_CACHE_DIR=""
+ONCOKB_TIMEOUT=60
+ONCOKB_REQUEST_DELAY=0.2
+ONCOKB_FAIL_ON_ERROR=false
+ONCOKB_CA_BUNDLE=""
+RUN_PGS_ANNOTATION=false
+PGS_DATABASE_ROOT="\${ANNOTATION_DATABASE_ROOT}/PGS_database"
+PGS_METADATA_SCORES="\${PGS_DATABASE_ROOT}/pgs_all_metadata_scores.csv"
+PGS_PANEL_VERSION="educational-pgs-v1.0"
+TOOL_NETMHCPAN="${SOFTWARE_ROOT}/netMHCpan-current/netMHCpan"
 MUTECT2_COMMON_VARIANTS_VCF="${MUTECT2_COMMON_VCF}"
 RUN_MUTECT2_ORIENTATION_MODEL=true
 RUN_MUTECT2_CONTAMINATION=true
@@ -425,6 +478,8 @@ DIR_COVERAGE="\${RESULT_DIR}/coverage"
 DIR_TMB="\${RESULT_DIR}/tmb"
 DIR_NEOANTIGEN="\${RESULT_DIR}/neoantigen"
 DIR_HLA_TYPING="\${RESULT_DIR}/hla_typing"
+DIR_GERMLINE="\${RESULT_DIR}/germline_interpretation"
+DIR_EDUCATIONAL="\${RESULT_DIR}/educational_traits"
 DIR_SUMMARY="\${RESULT_DIR}/summary"
 DIR_MULTIQC="\${RESULT_DIR}/multiqc"
 DIR_LOGS="${OUT_DIR}/logs"
@@ -432,32 +487,145 @@ DIR_LOGS="${OUT_DIR}/logs"
 RUN_BQSR=true
 RUN_SNPEFF=false
 RUN_VEP=false
+RUN_ANNOVAR=false
 RUN_NEOANTIGEN=false
 RUN_CNV=false
 RUN_SV=false
 RUN_MSI=false
 RUN_COVERAGE=true
 RUN_TMB=false
+RUN_EDUCATIONAL_TRAITS=false
 
 SKIP_BQSR=false
 SKIP_VARIANT_CALLING=true
 SKIP_VARIANT_FILTER=true
 SKIP_SNPEFF=true
 SKIP_VEP=true
+SKIP_ANNOVAR=true
 SKIP_NEOANTIGEN=true
 SKIP_CNV=true
 SKIP_SV=true
 SKIP_MSI=true
 SKIP_MULTIQC=true
+SKIP_GERMLINE_INTERPRETATION=true
+SKIP_EDUCATIONAL_TRAITS=true
 MIN_DISK_GB=1
 EOF
 }
 
 TUMOR_CONFIG="${CONFIG_DIR}/${TUMOR_ID}.align.config.sh"
 NORMAL_CONFIG="${CONFIG_DIR}/${NORMAL_ID}.align.config.sh"
+GERMLINE_CONFIG="${CONFIG_DIR}/${NORMAL_ID}.germline.config.sh"
 SOMATIC_CONFIG="${CONFIG_DIR}/${PAIR_ID}.somatic.config.sh"
 write_common_config "${TUMOR_ID}" "tumor" "${TUMOR_TARGET_R1}" "${TUMOR_TARGET_R2}" "${TUMOR_RESULT_DIR}" "${TUMOR_CONFIG}"
 write_common_config "${NORMAL_ID}" "normal" "${NORMAL_TARGET_R1}" "${NORMAL_TARGET_R2}" "${NORMAL_RESULT_DIR}" "${NORMAL_CONFIG}"
+
+cat > "${GERMLINE_CONFIG}" <<EOF
+#!/bin/bash
+# Auto-generated matched-normal germline config.
+
+source "${NORMAL_CONFIG}"
+
+ANALYSIS_MODE="germline"
+SAMPLE_ID="${NORMAL_ID}"
+SAMPLE_TYPE="germline"
+GERMLINE_SAMPLE_ID="${NORMAL_ID}"
+TUMOR_SAMPLE_ID="${NORMAL_ID}"
+NORMAL_SAMPLE_ID=""
+TUMOR_BAM=""
+
+NORMAL_BQSR_BAM="${NORMAL_RESULT_DIR}/bqsr/${NORMAL_ID}.bqsr.bam"
+NORMAL_DEDUP_BAM="${NORMAL_RESULT_DIR}/aligned/${NORMAL_ID}.dedup.bam"
+if [ -s "\${NORMAL_BQSR_BAM}" ] && "\${TOOL_SAMTOOLS:-samtools}" quickcheck "\${NORMAL_BQSR_BAM}" >/dev/null 2>&1; then
+    GERMLINE_INPUT_BAM="\${NORMAL_BQSR_BAM}"
+else
+    GERMLINE_INPUT_BAM="\${NORMAL_DEDUP_BAM}"
+fi
+
+RESULT_DIR="${GERMLINE_RESULT_DIR}"
+DIR_FASTQC="\${RESULT_DIR}/fastqc"
+DIR_TRIMMED="\${RESULT_DIR}/trimmed"
+DIR_ALIGNED="\${RESULT_DIR}/aligned"
+DIR_POSTQC="\${RESULT_DIR}/post_align_qc"
+DIR_BQSR="\${RESULT_DIR}/bqsr"
+DIR_VARIANTS="\${RESULT_DIR}/variants"
+DIR_ANNOTATION="\${RESULT_DIR}/annotation"
+DIR_CNV="\${RESULT_DIR}/cnv"
+DIR_SV="\${RESULT_DIR}/sv"
+DIR_MSI="\${RESULT_DIR}/msi"
+DIR_COVERAGE="\${RESULT_DIR}/coverage"
+DIR_TMB="\${RESULT_DIR}/tmb"
+DIR_NEOANTIGEN="\${RESULT_DIR}/neoantigen"
+DIR_HLA_TYPING="\${RESULT_DIR}/hla_typing"
+DIR_GERMLINE="\${RESULT_DIR}/germline_interpretation"
+DIR_EDUCATIONAL="\${RESULT_DIR}/educational_traits"
+DIR_SUMMARY="\${RESULT_DIR}/summary"
+DIR_MULTIQC="\${RESULT_DIR}/multiqc"
+
+CALLER_MODE="haplotypecaller"
+RUN_GERMLINE=true
+GERMLINE_EMIT_GVCF=true
+GERMLINE_INTERVAL_PADDING=20
+GERMLINE_MIN_DP=10
+GERMLINE_MIN_GQ=20
+GERMLINE_MIN_ALT_READS=3
+GERMLINE_MIN_HET_ALLELE_BALANCE=0.20
+GERMLINE_MAX_HET_ALLELE_BALANCE=0.80
+
+RUN_BQSR=false
+RUN_SNPEFF=false
+RUN_VEP=true
+RUN_ANNOVAR=true
+RUN_GERMLINE_INTERPRETATION=true
+RUN_EDUCATIONAL_TRAITS=true
+RUN_MANUAL_FILTER=false
+RUN_NEOANTIGEN=false
+RUN_HLA_TYPING=false
+RUN_CNV=false
+RUN_SV=false
+RUN_MSI=false
+RUN_COVERAGE=false
+RUN_TMB=false
+
+GERMLINE_ACMG_SF_GENES="\${PIPELINE_DIR}/resources/germline/acmg_sf_v3.3_genes.tsv"
+GERMLINE_ACMG_SF_BIALLELIC_GENES="\${PIPELINE_DIR}/resources/germline/acmg_sf_v3.3_biallelic_genes.txt"
+GERMLINE_TRAITS_FILE="\${PIPELINE_DIR}/resources/germline/educational_traits.tsv"
+GERMLINE_GENE_DISEASE_TSV="${REFERENCE_DIR}/germline/gene_disease.tsv"
+GERMLINE_CONSENT_SECONDARY_FINDINGS=false
+GERMLINE_REPORT_VUS=false
+GERMLINE_MAX_POPULATION_AF=0.01
+EDUCATIONAL_TRAIT_INPUT_BAM="\${GERMLINE_INPUT_BAM}"
+EDUCATIONAL_DIRECT_TRAITS="\${PIPELINE_DIR}/resources/germline/educational_traits.tsv"
+EDUCATIONAL_PGS_LOCI="\${PIPELINE_DIR}/resources/germline/educational_pgs_loci_v1.tsv"
+EDUCATIONAL_PGS_SCORES="\${PIPELINE_DIR}/resources/germline/educational_pgs_scores_v1.tsv"
+EDUCATIONAL_TRAIT_MIN_DP=10
+EDUCATIONAL_TRAIT_MIN_GQ=20
+EDUCATIONAL_PGS_MIN_CALL_RATE=0.80
+
+SKIP_FASTQC=true
+SKIP_TRIM=true
+SKIP_ALIGN=true
+SKIP_SORT=true
+SKIP_MARKDUP=true
+SKIP_POSTQC=true
+SKIP_BQSR=true
+SKIP_VARIANT_CALLING=false
+SKIP_VARIANT_FILTER=false
+SKIP_SNPEFF=true
+SKIP_VEP=false
+SKIP_ANNOVAR=false
+SKIP_GERMLINE_INTERPRETATION=false
+SKIP_EDUCATIONAL_TRAITS=false
+SKIP_MANUAL_FILTER=true
+SKIP_NEOANTIGEN=true
+SKIP_CNV=true
+SKIP_SV=true
+SKIP_MSI=true
+SKIP_COVERAGE=true
+SKIP_TMB=true
+SKIP_SUMMARY=true
+SKIP_MULTIQC=true
+EOF
 
 cat > "${SOMATIC_CONFIG}" <<EOF
 #!/bin/bash
@@ -519,6 +687,45 @@ THOUSAND_G_VCF="${REFERENCE_DIR}/1000G_phase1.snps.high_confidence.hg38.vcf.gz"
 GERMLINE_RESOURCE_VCF="${MUTECT2_GERMLINE_VCF}"
 PANEL_OF_NORMALS="${MUTECT2_PON_VCF}"
 VEP_CACHE_DIR="${REFERENCE_DIR}/vep_cache"
+ANNOVAR_HOME="${SOFTWARE_ROOT}/annovar-current"
+ANNOVAR_DB_DIR="\${ANNOVAR_HOME}/humandb"
+TOOL_ANNOVAR_TABLE="\${ANNOVAR_HOME}/table_annovar.pl"
+ANNOVAR_PROTOCOL_CONFIG="\${ANNOVAR_DB_DIR}/annovar_protocols.env"
+ANNOTATION_RESOURCE_REGISTRY="${REFERENCE_DIR}/annotation_resources.tsv"
+ANNOTATION_DATABASE_ROOT="${ANNOTATION_DATABASE_ROOT}"
+RUN_KNOWLEDGE_ANNOTATION=true
+CIVIC_VCF="\${ANNOTATION_DATABASE_ROOT}/civic/01-Jul-2026-civic_accepted.vcf"
+DGIDB_INTERACTIONS_TSV="\${ANNOTATION_DATABASE_ROOT}/dgidb/interactions.tsv"
+CLINPGX_CLINICAL_VARIANTS_ZIP="\${ANNOTATION_DATABASE_ROOT}/clinpgx/clinicalVariants.zip"
+MIM2GENE_TSV="\${ANNOTATION_DATABASE_ROOT}/mim2gene/mim2gene.txt"
+RUN_DBNSFP_ANNOTATION=false
+RUN_DBSCSNV_ANNOTATION=true
+RUN_EXTERNAL_DBNSFP=false
+EXTERNAL_DBNSFP_DATABASE=""
+EXTERNAL_DBNSFP_INDEX=""
+EXTERNAL_DBNSFP_SCHEMA=""
+EXTERNAL_DBNSFP_TABIX="\${TOOL_TABIX:-tabix}"
+ANNOTATION_STRICT_KEY_SET=true
+ANNOTATION_MIN_DBSNFP_TRANSCRIPT_MATCH_RATE=0
+ANNOTATION_REQUIRE_DBSNFP_TRANSCRIPT_SOURCE=false
+ANNOTATION_MAX_MISSING_FRACTION=1
+ONCOKB_REPORT_CANDIDATE_SOURCE="variant_interpretation"
+ONCOKB_REQUIRE_SOMATIC_PASS=true
+ONCOKB_ONCOTREE_CODE=""
+RUN_ONCOKB=false
+ONCOKB_API_BASE_URL="https://www.oncokb.org"
+ONCOKB_API_TOKEN="\${ONCOKB_API_TOKEN:-}"
+ONCOKB_API_TOKEN_FILE="\${ONCOKB_API_TOKEN_FILE:-}"
+ONCOKB_CACHE_DIR=""
+ONCOKB_TIMEOUT=60
+ONCOKB_REQUEST_DELAY=0.2
+ONCOKB_FAIL_ON_ERROR=false
+ONCOKB_CA_BUNDLE=""
+RUN_PGS_ANNOTATION=false
+PGS_DATABASE_ROOT="\${ANNOTATION_DATABASE_ROOT}/PGS_database"
+PGS_METADATA_SCORES="\${PGS_DATABASE_ROOT}/pgs_all_metadata_scores.csv"
+PGS_PANEL_VERSION="educational-pgs-v1.0"
+TOOL_NETMHCPAN="${SOFTWARE_ROOT}/netMHCpan-current/netMHCpan"
 MUTECT2_COMMON_VARIANTS_VCF="${MUTECT2_COMMON_VCF}"
 RUN_MUTECT2_ORIENTATION_MODEL=true
 RUN_MUTECT2_CONTAMINATION=true
@@ -568,6 +775,8 @@ DIR_COVERAGE="\${RESULT_DIR}/coverage"
 DIR_TMB="\${RESULT_DIR}/tmb"
 DIR_NEOANTIGEN="\${RESULT_DIR}/neoantigen"
 DIR_HLA_TYPING="\${RESULT_DIR}/hla_typing"
+DIR_GERMLINE="\${RESULT_DIR}/germline_interpretation"
+DIR_EDUCATIONAL="\${RESULT_DIR}/educational_traits"
 DIR_SUMMARY="\${RESULT_DIR}/summary"
 DIR_MULTIQC="\${RESULT_DIR}/multiqc"
 DIR_LOGS="${OUT_DIR}/logs"
@@ -576,15 +785,32 @@ CALLER_MODE="mutect2"
 RUN_BQSR=false
 RUN_SNPEFF=false
 RUN_VEP=true
+RUN_ANNOVAR=true
 RUN_MANUAL_FILTER=true
 RUN_NEOANTIGEN=true
 RUN_HLA_BINDING="auto"
-HLA_BINDING_TOOL="auto"
+HLA_BINDING_TOOL="both"
 RUN_CNV=true
 RUN_SV=false
 RUN_MSI=true
 RUN_COVERAGE=true
 RUN_TMB=true
+RUN_GERMLINE_INTERPRETATION=false
+GERMLINE_REPORT_MD="${GERMLINE_RESULT_DIR}/germline_interpretation/${NORMAL_ID}.germline_report.md"
+GERMLINE_SUMMARY_JSON="${GERMLINE_RESULT_DIR}/germline_interpretation/${NORMAL_ID}.germline_summary.json"
+EDUCATIONAL_SUMMARY_JSON="${GERMLINE_RESULT_DIR}/educational_traits/${NORMAL_ID}.educational_summary.json"
+EDUCATIONAL_REPORT_MD="${GERMLINE_RESULT_DIR}/educational_traits/${NORMAL_ID}.educational_report.md"
+RUN_EDUCATIONAL_TRAITS=false
+
+# 患者级临床PDF、网页数据包和IGV小BAM。患者信息可在运行前填写。
+RUN_CLINICAL_REPORT=true
+CLINICAL_REPORT_REQUIRED=false
+REPORT_PROJECT_DIR="${OUT_DIR}"
+REPORT_VARIANT_TABLE=""
+REPORT_PATIENT_NAME=""
+REPORT_PATIENT_NO=""
+REPORT_FLANK=500
+REPORT_PYTHON="${MAIN_ENV_PREFIX}/bin/python"
 
 SKIP_FASTQC=true
 SKIP_TRIM=true
@@ -597,6 +823,7 @@ SKIP_VARIANT_CALLING=false
 SKIP_VARIANT_FILTER=false
 SKIP_SNPEFF=true
 SKIP_VEP=false
+SKIP_ANNOVAR=false
 SKIP_MANUAL_FILTER=false
 SKIP_NEOANTIGEN=false
 SKIP_CNV=false
@@ -604,6 +831,8 @@ SKIP_SV=true
 SKIP_MSI=false
 SKIP_COVERAGE=false
 SKIP_MULTIQC=true
+SKIP_GERMLINE_INTERPRETATION=true
+SKIP_EDUCATIONAL_TRAITS=true
 MIN_DISK_GB=1
 EOF
 
@@ -615,11 +844,12 @@ cd "${PIPELINE_DIR}"
 
 usage() {
     cat <<USAGE
-Usage: bash \$(basename "\$0") [all|all-core|normal|normal5|tumor|tumor5|somatic|somatic-core|from-normal5|from-tumor|from-tumor5|from-somatic|from-somatic-core]
+Usage: bash \$(basename "\$0") [all|all-core|normal|germline|normal5|tumor|tumor5|somatic|somatic-core|from-normal5|from-tumor|from-tumor5|from-somatic|from-somatic-core]
 
-  all            Run normal alignment, tumor alignment, then full somatic steps.
+  all            Run normal alignment, germline analysis, tumor alignment, then full somatic steps.
   all-core       Run normal alignment, tumor alignment, then core somatic steps.
   normal         Run normal preprocessing only: steps 1-5d; no variant calling.
+  germline       Call, annotate and interpret germline variants from matched normal.
   normal5        Re-run normal step 5 only.
   tumor          Run tumor preprocessing only: steps 1-5d; no variant calling.
   tumor5         Re-run tumor step 5 only.
@@ -634,9 +864,20 @@ USAGE
 }
 
 run_normal_all() {
-    echo "[1/3] Normal FASTQ-to-BQSR preprocessing and HLA typing: ${NORMAL_ID}"
-    echo "      Variant calling is reserved for the paired somatic stage."
+    echo "[1/4] Normal FASTQ-to-BQSR preprocessing and HLA typing: ${NORMAL_ID}"
+    echo "      Somatic calling remains reserved for the paired stage."
     bash run_pipeline.sh --config "${NORMAL_CONFIG}" through 5d
+}
+
+run_germline() {
+    echo "[2/4] Matched-normal germline analysis: ${NORMAL_ID}"
+    bash run_pipeline.sh --config "${GERMLINE_CONFIG}" check
+    bash run_pipeline.sh --config "${GERMLINE_CONFIG}" step 6
+    bash run_pipeline.sh --config "${GERMLINE_CONFIG}" step 7
+    bash run_pipeline.sh --config "${GERMLINE_CONFIG}" step 7c
+    bash run_pipeline.sh --config "${GERMLINE_CONFIG}" step 7f
+    bash run_pipeline.sh --config "${GERMLINE_CONFIG}" step 7g
+    bash run_pipeline.sh --config "${GERMLINE_CONFIG}" step 7h
 }
 
 run_normal_step5() {
@@ -645,7 +886,7 @@ run_normal_step5() {
 }
 
 run_tumor_all() {
-    echo "[2/3] Tumor FASTQ-to-BQSR preprocessing: ${TUMOR_ID}"
+    echo "[3/4] Tumor FASTQ-to-BQSR preprocessing: ${TUMOR_ID}"
     echo "      Variant calling is reserved for the paired somatic stage."
     bash run_pipeline.sh --config "${TUMOR_CONFIG}" through 5d
 }
@@ -656,7 +897,7 @@ run_tumor_step5() {
 }
 
 run_somatic() {
-    echo "[3/3] Full somatic analysis: ${PAIR_ID}"
+    echo "[4/4] Full somatic analysis: ${PAIR_ID}"
     bash run_pipeline.sh --config "${SOMATIC_CONFIG}" from 6
 }
 
@@ -671,6 +912,7 @@ run_somatic_core() {
 case "\${1:-all}" in
     all)
         run_normal_all
+        run_germline
         run_tumor_all
         run_somatic
         ;;
@@ -681,6 +923,9 @@ case "\${1:-all}" in
         ;;
     normal)
         run_normal_all
+        ;;
+    germline)
+        run_germline
         ;;
     normal5)
         run_normal_step5
@@ -699,6 +944,7 @@ case "\${1:-all}" in
         ;;
     from-normal5)
         run_normal_step5
+        run_germline
         run_tumor_all
         run_somatic
         ;;
@@ -730,30 +976,34 @@ set -euo pipefail
 PROJECT_DIR="\$(cd "\$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
 PIPELINE_DIR="${PIPELINE_DIR}"
 NORMAL_CONFIG="${NORMAL_CONFIG}"
+GERMLINE_CONFIG="${GERMLINE_CONFIG}"
 TUMOR_CONFIG="${TUMOR_CONFIG}"
 SOMATIC_CONFIG="${SOMATIC_CONFIG}"
 PAIR_RUNNER="${RUNNER}"
 
 usage() {
     cat <<USAGE
-Usage: bash run_pipeline.sh [all-core|all|full|normal|tumor|somatic-core|somatic|check|status|list|step ROLE N|through ROLE N|from ROLE N]
+Usage: bash run_pipeline.sh [all-core|all|full|normal|germline|tumor|somatic-core|somatic|check|status|list|step ROLE N|through ROLE N|from ROLE N]
 
 Default:
-  bash run_pipeline.sh              Run full: normal + tumor + Mutect2/filter/VEP/manual-filter/neoantigen/CNV/MSI/coverage/TMB/summary.
+  bash run_pipeline.sh              Run full: normal + germline + tumor + paired somatic analysis.
 
 Project modes:
   all-core                          Run normal, tumor, then core somatic analysis.
   all | full                        Run normal, tumor, then full somatic analysis.
   normal                            Run normal FASTQ to BQSR/HLA only; no variant calling.
+  germline                          Run matched-normal germline calling and interpretation.
   tumor                             Run tumor FASTQ to BQSR only; no variant calling.
   somatic-core                      Run Mutect2/filter/coverage only.
   somatic                           Run full somatic analysis only.
 
 Debug modes:
-  check                             Check normal, tumor and somatic configs.
-  status [ROLE]                     Show status for normal/tumor/somatic.
+  check                             Check normal, germline, tumor and somatic configs.
+  status [ROLE]                     Show status for normal/germline/tumor/somatic.
   list                              List internal pipeline steps.
   step normal 4                     Run one normal step.
+  step germline 7g                  Rebuild germline interpretation/report only.
+  step germline 7h                  Rebuild educational-locus genotypes and report only.
   step tumor 5                      Run one tumor step.
   step somatic 6                    Run one somatic step.
   through normal 5d                Run normal preprocessing through HLA typing.
@@ -766,6 +1016,7 @@ USAGE
 config_for_role() {
     case "\$1" in
         normal) echo "\${NORMAL_CONFIG}" ;;
+        germline) echo "\${GERMLINE_CONFIG}" ;;
         tumor) echo "\${TUMOR_CONFIG}" ;;
         somatic|pair) echo "\${SOMATIC_CONFIG}" ;;
         *) echo "Unknown role: \$1" >&2; return 1 ;;
@@ -785,11 +1036,12 @@ case "\${1:-all}" in
     all|full)
         bash "\${PAIR_RUNNER}" all
         ;;
-    normal|tumor|somatic|somatic-core)
+    normal|germline|tumor|somatic|somatic-core)
         bash "\${PAIR_RUNNER}" "\$1"
         ;;
     check)
         run_internal "\${NORMAL_CONFIG}" check
+        run_internal "\${GERMLINE_CONFIG}" check
         run_internal "\${TUMOR_CONFIG}" check
         run_internal "\${SOMATIC_CONFIG}" check
         ;;
@@ -829,6 +1081,7 @@ cat > "${OUT_DIR}/README_RUN_${PAIR_ID}.md" <<EOF
 
 - Tumor config: ${TUMOR_CONFIG}
 - Normal config: ${NORMAL_CONFIG}
+- Germline config: ${GERMLINE_CONFIG}
 - Somatic config: ${SOMATIC_CONFIG}
 - Runner: ${RUNNER}
 - Project runner: ${PROJECT_RUNNER}
@@ -843,14 +1096,14 @@ bash run_pipeline.sh
 Execution model:
 
 \`\`\`text
-normal FASTQ -> normal BQSR BAM -> HLA typing
+normal FASTQ -> normal BQSR BAM -> HLA typing + germline gVCF/VCF/annotation
 tumor FASTQ  -> tumor BQSR BAM
 normal BQSR BAM + tumor BQSR BAM -> one paired Mutect2/somatic analysis
 \`\`\`
 
-The normal and tumor preprocessing stages intentionally stop at step 5d and do
-not create independent VCFs. Variant calling is performed once in the somatic
-stage with both BAMs.
+The tumor preprocessing stage does not create an independent tumor-only VCF.
+The matched normal has a separate HaplotypeCaller germline branch, while
+somatic calling is still performed once with both BAMs.
 
 Core test run:
 
@@ -871,6 +1124,7 @@ Single-step debug:
 \`\`\`bash
 cd "${OUT_DIR}"
 bash run_pipeline.sh step normal 4
+bash run_pipeline.sh germline
 bash run_pipeline.sh step tumor 5
 bash run_pipeline.sh step somatic 6
 \`\`\`
@@ -884,6 +1138,17 @@ ${SOMATIC_RESULT_DIR}/annotation/${PAIR_ID}.vep.vcf.gz
 ${SOMATIC_RESULT_DIR}/annotation/${PAIR_ID}.vep.manual_filtered.vcf.gz
 ${SOMATIC_RESULT_DIR}/annotation/${PAIR_ID}.vep.manual_filter_audit.tsv
 \`\`\`
+
+Germline outputs:
+
+\`\`\`text
+${GERMLINE_RESULT_DIR}/variants/${NORMAL_ID}.raw.g.vcf.gz
+${GERMLINE_RESULT_DIR}/variants/${NORMAL_ID}.pass.vcf.gz
+${GERMLINE_RESULT_DIR}/annotation/${NORMAL_ID}.annotations_wide.tsv
+${GERMLINE_RESULT_DIR}/germline_interpretation/${NORMAL_ID}.germline_report.md
+${GERMLINE_RESULT_DIR}/educational_traits/${NORMAL_ID}.educational_summary.json
+${GERMLINE_RESULT_DIR}/educational_traits/${NORMAL_ID}.educational_report.md
+\`\`\`
 EOF
 
 echo "Tumor-normal project generated:"
@@ -891,6 +1156,7 @@ echo "  out_dir: ${OUT_DIR}"
 echo "  pair: ${PAIR_ID}"
 echo "  tumor_config: ${TUMOR_CONFIG}"
 echo "  normal_config: ${NORMAL_CONFIG}"
+echo "  germline_config: ${GERMLINE_CONFIG}"
 echo "  somatic_config: ${SOMATIC_CONFIG}"
 echo "  runner: ${RUNNER}"
 echo "  project_runner: ${PROJECT_RUNNER}"

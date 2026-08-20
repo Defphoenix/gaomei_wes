@@ -38,6 +38,9 @@ apply_runtime_defaults() {
     TOOL_SNPEFF="${TOOL_SNPEFF:-${PROJECT_DIR}/scripts/run_snpeff_env.sh}"
     TOOL_SNPSIFT="${TOOL_SNPSIFT:-${PROJECT_DIR}/scripts/run_snpsift_env.sh}"
     TOOL_VEP="${TOOL_VEP:-${PROJECT_DIR}/scripts/run_vep_env.sh}"
+    ANNOVAR_HOME="${ANNOVAR_HOME:-/PUBLIC/gomics/guofenghua/software/WES_pipline_software/annovar-current}"
+    ANNOVAR_DB_DIR="${ANNOVAR_DB_DIR:-${ANNOVAR_HOME}/humandb}"
+    TOOL_ANNOVAR_TABLE="${TOOL_ANNOVAR_TABLE:-${ANNOVAR_HOME}/table_annovar.pl}"
     TOOL_CNVKIT="${TOOL_CNVKIT:-${PROJECT_DIR}/scripts/run_cnvkit_env.sh}"
     TOOL_MANTA="${TOOL_MANTA:-configManta.py}"
 }
@@ -184,6 +187,8 @@ print_runtime_config() {
     fi
     log_info "TOOL_PYTHON: ${TOOL_PYTHON:-python3}"
     log_info "TOOL_VEP: ${TOOL_VEP:-vep}"
+    log_info "TOOL_ANNOVAR_TABLE: ${TOOL_ANNOVAR_TABLE:-未设置}"
+    log_info "ANNOVAR_DB_DIR: ${ANNOVAR_DB_DIR:-未设置}"
     log_info "SAMPLE: ${SAMPLE_ID:-未设置} (${SAMPLE_TYPE:-未设置}, ${ANALYSIS_MODE:-未设置})"
     log_info "REFERENCE_DIR: ${REFERENCE_DIR:-未设置}"
     log_info "REFERENCE_GENOME: ${REFERENCE_GENOME:-未设置}"
@@ -191,6 +196,9 @@ print_runtime_config() {
     log_info "BQSR: RUN=${RUN_BQSR:-false}, SKIP=${SKIP_BQSR:-true}"
     log_info "HLA_TYPING: RUN=${RUN_HLA_TYPING:-false}, SKIP=${SKIP_HLA_TYPING:-false}"
     log_info "VEP: RUN=${RUN_VEP:-false}, SKIP=${SKIP_VEP:-true}"
+    log_info "ANNOVAR: RUN=${RUN_ANNOVAR:-false}, SKIP=${SKIP_ANNOVAR:-true}"
+    log_info "GERMLINE: RUN=${RUN_GERMLINE:-false}, INTERPRET=${RUN_GERMLINE_INTERPRETATION:-false}, SKIP_INTERPRET=${SKIP_GERMLINE_INTERPRETATION:-true}"
+    log_info "EDUCATIONAL: RUN=${RUN_EDUCATIONAL_TRAITS:-false}, SKIP=${SKIP_EDUCATIONAL_TRAITS:-true}"
     log_info "NEOANTIGEN: RUN=${RUN_NEOANTIGEN:-false}, SKIP=${SKIP_NEOANTIGEN:-true}"
     log_info "CNV/MSI/TMB: ${RUN_CNV:-false}/${RUN_MSI:-false}/${RUN_TMB:-false}"
 }
@@ -224,6 +232,66 @@ check_config_consistency() {
     if [ "${RUN_VEP:-false}" = true ] && [ "${SKIP_VEP:-true}" = false ]; then
         if [ -z "${VEP_CACHE_DIR:-}" ] || [ ! -d "${VEP_CACHE_DIR}" ]; then
             log_error "VEP已启用，但VEP_CACHE_DIR不存在: ${VEP_CACHE_DIR:-未配置}"
+            has_error=1
+        fi
+    fi
+
+    if [ "${RUN_ANNOVAR:-false}" = true ] && [ "${SKIP_ANNOVAR:-true}" = false ]; then
+        if [ ! -f "${TOOL_ANNOVAR_TABLE:-}" ]; then
+            log_error "ANNOVAR已启用，但table_annovar.pl不存在: ${TOOL_ANNOVAR_TABLE:-未配置}"
+            has_error=1
+        fi
+        if [ ! -d "${ANNOVAR_DB_DIR:-}" ]; then
+            log_error "ANNOVAR已启用，但数据库目录不存在: ${ANNOVAR_DB_DIR:-未配置}"
+            has_error=1
+        fi
+    fi
+
+    if [ "${RUN_GERMLINE_INTERPRETATION:-false}" = true ] && \
+       [ "${SKIP_GERMLINE_INTERPRETATION:-false}" = false ]; then
+        if [ "${CALLER_MODE:-}" != haplotypecaller ] && [ "${CALLER_MODE:-}" != hc ]; then
+            log_error "胚系解释已启用，但CALLER_MODE不是haplotypecaller"
+            has_error=1
+        fi
+        if [ "${RUN_VEP:-false}" != true ] || [ "${SKIP_VEP:-true}" = true ]; then
+            log_error "胚系解释需要VEP注释，但VEP当前未启用"
+            has_error=1
+        fi
+        if [ "${RUN_ANNOVAR:-false}" != true ] || [ "${SKIP_ANNOVAR:-true}" = true ]; then
+            log_error "胚系解释需要ANNOVAR统一注释总表，但ANNOVAR当前未启用"
+            has_error=1
+        fi
+        if [ ! -f "${GERMLINE_ACMG_SF_GENES:-}" ]; then
+            log_error "ACMG SF基因表不存在: ${GERMLINE_ACMG_SF_GENES:-未配置}"
+            has_error=1
+        fi
+        if [ ! -f "${GERMLINE_ACMG_SF_BIALLELIC_GENES:-}" ]; then
+            log_error "ACMG SF双等位基因规则表不存在: ${GERMLINE_ACMG_SF_BIALLELIC_GENES:-未配置}"
+            has_error=1
+        fi
+        if [ "${GERMLINE_CONSENT_SECONDARY_FINDINGS:-false}" != true ]; then
+            log_warn "未记录次要发现知情同意；ACMG SF候选将被标记为禁止发布"
+        fi
+    fi
+
+    if [ "${RUN_EDUCATIONAL_TRAITS:-false}" = true ] && \
+       [ "${SKIP_EDUCATIONAL_TRAITS:-false}" = false ]; then
+        if [ "${CALLER_MODE:-}" != haplotypecaller ] && [ "${CALLER_MODE:-}" != hc ]; then
+            log_error "遗传特征科普已启用，但CALLER_MODE不是haplotypecaller"
+            has_error=1
+        fi
+        local educational_resource
+        for educational_resource in \
+            "${EDUCATIONAL_DIRECT_TRAITS:-}" \
+            "${EDUCATIONAL_PGS_LOCI:-}" \
+            "${EDUCATIONAL_PGS_SCORES:-}"; do
+            if [ -z "${educational_resource}" ] || [ ! -f "${educational_resource}" ]; then
+                log_error "遗传特征科普资源不存在: ${educational_resource:-未配置}"
+                has_error=1
+            fi
+        done
+        if [ ! -f "${REFERENCE_GENOME:-}.fai" ]; then
+            log_error "遗传特征科普需要参考基因组FAI: ${REFERENCE_GENOME:-未配置}.fai"
             has_error=1
         fi
     fi
@@ -356,20 +424,31 @@ check_analysis_tools() {
         check_tool_optional "VEP" "${TOOL_VEP}" || log_warn "VEP不可用，注释步骤将跳过"
     fi
 
+    if [ "${RUN_ANNOVAR:-false}" = true ] && [ "${SKIP_ANNOVAR:-true}" = false ]; then
+        if [ -f "${TOOL_ANNOVAR_TABLE:-}" ]; then
+            log_info "可选工具通过: ANNOVAR -> ${TOOL_ANNOVAR_TABLE}"
+        else
+            log_warn "ANNOVAR不可用: ${TOOL_ANNOVAR_TABLE:-未配置}"
+        fi
+    fi
+
     # CNV
     if [ "${RUN_CNV}" = true ] && [ "${SKIP_CNV}" = false ]; then
-        if ! check_tool_optional "CNVkit" "${TOOL_CNVKIT}"; then
+        if [ "${CNV_METHOD:-cnvkit}" = "depth" ]; then
+            check_tool_optional "mosdepth" "${TOOL_MOSDEPTH}" || log_warn "深度型CNV需要mosdepth"
+        elif ! check_tool_optional "CNVkit" "${TOOL_CNVKIT}"; then
             check_tool_optional "mosdepth" "${TOOL_MOSDEPTH}" || log_warn "CNVkit和mosdepth均不可用，CNV分析将失败"
         fi
     fi
 
     # Manta
     if [ "${RUN_SV}" = true ] && [ "${SKIP_SV}" = false ]; then
-        check_tool_optional "Manta" "python3" || log_warn "Manta需要Python3环境"
         if [ -f "${TOOL_MANTA}" ]; then
             log_info "Manta配置: ${TOOL_MANTA}"
+        elif command -v "${TOOL_MANTA:-configManta.py}" >/dev/null 2>&1; then
+            log_info "Manta配置: $(command -v "${TOOL_MANTA:-configManta.py}")"
         else
-            log_warn "Manta脚本未找到: ${TOOL_MANTA}，SV分析将跳过"
+            log_warn "Manta脚本未找到: ${TOOL_MANTA}，SV分析将失败"
         fi
     fi
 
@@ -396,11 +475,16 @@ check_analysis_tools() {
 
     # HLA binding predictors
     if [ "${RUN_HLA_BINDING:-false}" != false ]; then
+        local predictor_found=false
         if command -v "${TOOL_NETMHCPAN:-netMHCpan}" &>/dev/null; then
-            check_tool_optional "netMHCpan" "${TOOL_NETMHCPAN:-netMHCpan}" || true
-        elif command -v "${TOOL_MHCFLURRY:-mhcflurry-predict}" &>/dev/null; then
-            check_tool_optional "MHCflurry" "${TOOL_MHCFLURRY:-mhcflurry-predict}" || true
-        else
+            log_info "可选工具通过: netMHCpan -> ${TOOL_NETMHCPAN:-netMHCpan}"
+            predictor_found=true
+        fi
+        if command -v "${TOOL_MHCFLURRY:-mhcflurry-predict}" &>/dev/null; then
+            log_info "可选工具通过: MHCflurry -> ${TOOL_MHCFLURRY:-mhcflurry-predict}"
+            predictor_found=true
+        fi
+        if [ "${predictor_found}" = false ]; then
             log_warn "netMHCpan和mhcflurry-predict均不可用；auto模式会停止，simple仅可显式用于连通性测试"
         fi
     fi

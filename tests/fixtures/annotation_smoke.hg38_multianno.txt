@@ -1,0 +1,2 @@
+Chr	Start	End	Ref	Alt	Func.refGeneWithVer	Gene.refGeneWithVer	avsnp151
+17	7674220	7674220	C	T	exonic	TP53	.

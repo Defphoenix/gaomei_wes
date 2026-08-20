@@ -1,0 +1,46 @@
+worker_processes 1;
+pid __PREFIX__/nginx.pid;
+error_log __PREFIX__/logs/error.log info;
+
+events {
+    worker_connections 256;
+}
+
+http {
+    default_type  application/octet-stream;
+    access_log    __PREFIX__/logs/access.log;
+    sendfile      on;
+    tcp_nopush    on;
+    keepalive_timeout 65;
+
+    server {
+        listen __PORT__;
+        server_name _;
+
+        location = /healthz {
+            default_type text/plain;
+            return 200 "wes-bam-browser-ok\n";
+        }
+
+        location /bam/ {
+            alias __BAM_ROOT__/;
+            autoindex off;
+            disable_symlinks off;
+
+            allow 127.0.0.1;
+            allow 192.168.0.0/16;
+            allow 10.0.0.0/8;
+            deny all;
+
+            add_header Access-Control-Allow-Origin "$http_origin" always;
+            add_header Access-Control-Allow-Methods "GET, HEAD, OPTIONS" always;
+            add_header Access-Control-Allow-Headers "Range" always;
+            add_header Access-Control-Expose-Headers "Content-Length, Content-Range, Accept-Ranges" always;
+            add_header Cache-Control "private, max-age=300" always;
+
+            if ($request_method = OPTIONS) {
+                return 204;
+            }
+        }
+    }
+}

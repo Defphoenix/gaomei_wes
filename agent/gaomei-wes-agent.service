@@ -1,0 +1,19 @@
+[Unit]
+Description=GaoMei WES analysis agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wes
+Group=wes
+WorkingDirectory=/opt/gaomei_wes
+ExecStart=/opt/wes-agent-env/bin/python /opt/gaomei_wes/agent/wes_agent.py --config /etc/gaomei-wes/agent.json
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+

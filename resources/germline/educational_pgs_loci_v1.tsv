@@ -1,0 +1,137 @@
+panel_version	score_id	score_variant_index	trait_name_zh	category	chrom	pos_grch38	rsid	effect_allele	other_allele	effect_weight	weight_type	source_build	harmonized_build	harmonization_source	publication_pmid	publication_doi	display_level	caution
+educational-pgs-v1.0	PGS000129	1	糖化血红蛋白相关遗传评分	代谢指标	1	156348350	rs12132919	A	C	-0.0289	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	2	糖化血红蛋白相关遗传评分	代谢指标	1	158656588	rs857691	T	C	0.0139	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	3	糖化血红蛋白相关遗传评分	代谢指标	3	12226148	rs7616006	A	G	0.0135	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	4	糖化血红蛋白相关遗传评分	代谢指标	6	26107235	rs198846	G	A	0.0295	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	5	糖化血红蛋白相关遗传评分	代谢指标	6	109240832	rs11964178	A	G	0.0059	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	6	糖化血红蛋白相关遗传评分	代谢指标	6	135110502	rs9494142	T	C	0.0182	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	7	糖化血红蛋白相关遗传评分	代谢指标	6	139519556	rs592423	A	C	0.0016	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	8	糖化血红蛋白相关遗传评分	代谢指标	8	41772887	rs4737009	A	G	0.0255	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	9	糖化血红蛋白相关遗传评分	代谢指标	8	42527944	rs6980507	A	G	0.0148	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	10	糖化血红蛋白相关遗传评分	代谢指标	11	100585873	rs11224302	C	T	0.012	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	11	糖化血红蛋白相关遗传评分	代谢指标	12	48105348	rs2408955	T	G	-0.0209	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	12	糖化血红蛋白相关遗传评分	代谢指标	16	243563	rs11248914	T	C	0.0023	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	13	糖化血红蛋白相关遗传评分	代谢指标	16	68716287	rs4783565	A	G	0.0173	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	14	糖化血红蛋白相关遗传评分	代谢指标	16	88787321	rs837763	T	C	0.022	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	15	糖化血红蛋白相关遗传评分	代谢指标	17	28856086	rs9914988	A	G	0.0124	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	16	糖化血红蛋白相关遗传评分	代谢指标	19	17145713	rs17533903	A	G	-0.001	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000129	17	糖化血红蛋白相关遗传评分	代谢指标	22	37073551	rs4820268	G	A	0.0141	beta	NCBI36	GRCh38	ENSEMBL	28898252	10.1371/journal.pmed.1002383	research	不能替代血糖、糖化血红蛋白检测或糖尿病诊断。
+educational-pgs-v1.0	PGS000192	1	胆固醇水平相关遗传评分	血脂代谢	2	21009323	rs693	G	A	1	Unweighted	NCBI35	GRCh38	ENSEMBL	18354102	10.1056/nejmoa0706728	educational	不能替代空腹血脂检测，亦不能单独指导降脂治疗。
+educational-pgs-v1.0	PGS000192	2	胆固醇水平相关遗传评分	血脂代谢	19	44919689	rs4420638	G	A	1	Unweighted	NCBI35	GRCh38	ENSEMBL	18354102	10.1056/nejmoa0706728	educational	不能替代空腹血脂检测，亦不能单独指导降脂治疗。
+educational-pgs-v1.0	PGS000192	3	胆固醇水平相关遗传评分	血脂代谢	5	75352778	rs12654264	T	A	1	Unweighted	NCBI35	GRCh38	ENSEMBL	18354102	10.1056/nejmoa0706728	educational	不能替代空腹血脂检测，亦不能单独指导降脂治疗。
+educational-pgs-v1.0	PGS000192	4	胆固醇水平相关遗传评分	血脂代谢	19	11052886	rs1529729	C	T	1	Unweighted	NCBI35	GRCh38	ENSEMBL	18354102	10.1056/nejmoa0706728	educational	不能替代空腹血脂检测，亦不能单独指导降脂治疗。
+educational-pgs-v1.0	PGS000192	5	胆固醇水平相关遗传评分	血脂代谢	1	55039974	rs11591147	T	G	1	Unweighted	NCBI35	GRCh38	ENSEMBL	18354102	10.1056/nejmoa0706728	educational	不能替代空腹血脂检测，亦不能单独指导降脂治疗。
+educational-pgs-v1.0	PGS000192	6	胆固醇水平相关遗传评分	血脂代谢	9	104885374	rs3890182	A	G	1	Unweighted	NCBI35	GRCh38	ENSEMBL	18354102	10.1056/nejmoa0706728	educational	不能替代空腹血脂检测，亦不能单独指导降脂治疗。
+educational-pgs-v1.0	PGS000192	7	胆固醇水平相关遗传评分	血脂代谢	16	56961324	rs1800775	A	C	1	Unweighted	NCBI35	GRCh38	ENSEMBL	18354102	10.1056/nejmoa0706728	educational	不能替代空腹血脂检测，亦不能单独指导降脂治疗。
+educational-pgs-v1.0	PGS000192	8	胆固醇水平相关遗传评分	血脂代谢	15	58431476	rs1800588	T	C	1	Unweighted	NCBI35	GRCh38	ENSEMBL	18354102	10.1056/nejmoa0706728	educational	不能替代空腹血脂检测，亦不能单独指导降脂治疗。
+educational-pgs-v1.0	PGS000192	9	胆固醇水平相关遗传评分	血脂代谢	8	19962213	rs328	G	C	1	Unweighted	NCBI35	GRCh38	ENSEMBL	18354102	10.1056/nejmoa0706728	educational	不能替代空腹血脂检测，亦不能单独指导降脂治疗。
+educational-pgs-v1.0	PGS000755	1	血尿酸水平相关遗传评分	代谢指标	4	88131171	rs2231142	T	G	0.2207	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	2	血尿酸水平相关遗传评分	代谢指标	4	9995488	rs4529048	A	C	0.1922	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	3	血尿酸水平相关遗传评分	代谢指标	4	88143429	rs3114018	C	A	0.1688	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	4	血尿酸水平相关遗传评分	代谢指标	11	64694501	rs477138	C	G/T	0.1803	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	5	血尿酸水平相关遗传评分	代谢指标	4	88239409	rs13120254	A	C	0.138	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	6	血尿酸水平相关遗传评分	代谢指标	11	64645405	rs1212146	G	A	0.1304	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	7	血尿酸水平相关遗传评分	代谢指标	4	9914556	rs7674711	T	A/C/G	0.1363	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	8	血尿酸水平相关遗传评分	代谢指标	11	64762890	rs3759052	A	G	0.2329	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	9	血尿酸水平相关遗传评分	代谢指标	4	9927951	rs11936395	G	A	0.1658	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	10	血尿酸水平相关遗传评分	代谢指标	12	112074109	rs116873087	G	C	0.1498	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	11	血尿酸水平相关遗传评分	代谢指标	11	65623083	rs4930295	C	G	0.1174	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	12	血尿酸水平相关遗传评分	代谢指标	11	65589203	rs11227230	G	A	0.2323	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	13	血尿酸水平相关遗传评分	代谢指标	6	25878133	rs566530	C	T	0.1452	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000755	14	血尿酸水平相关遗传评分	代谢指标	17	61379228	rs9895661	T	C	0.0994	beta	GRCh37	GRCh38	ENSEMBL	32514006	10.1038/s41598-020-66064-z	educational	尿酸受饮食、肾功能、药物和生活方式显著影响。
+educational-pgs-v1.0	PGS000871	1	胰岛素分泌相关遗传评分	代谢指标	1	213985913	rs340874	C	T	0.06765864847381486	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	2	胰岛素分泌相关遗传评分	代谢指标	2	43507708	rs6757251	C	T	0.131028262406404	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	3	胰岛素分泌相关遗传评分	代谢指标	3	123346931	rs11708067	A	G	0.11332868530700327	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	4	胰岛素分泌相关遗传评分	代谢指标	3	185793899	rs4402960	T	G	0.13976194237515863	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	5	胰岛素分泌相关遗传评分	代谢指标	6	20673649	rs7451008	C	T	0.17395330712343798	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	6	胰岛素分泌相关遗传评分	代谢指标	7	15014607	rs10238625	A	G	0.06765864847381486	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	7	胰岛素分泌相关遗传评分	代谢指标	7	44216044	rs878521	A	G	0.04879016416943205	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	8	胰岛素分泌相关遗传评分	代谢指标	8	117172786	rs3802177	G	A	0.11332868530700327	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	9	胰岛素分泌相关遗传评分	代谢指标	9	4292083	rs10758593	A	G	0.04879016416943205	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	10	胰岛素分泌相关遗传评分	代谢指标	9	22132879	rs10965248	T	C	0.13976194237515863	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	11	胰岛素分泌相关遗传评分	代谢指标	10	12267270	rs11257659	T	C	0.0769610411361284	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	12	胰岛素分泌相关遗传评分	代谢指标	10	92707153	rs11187140	G	A	0.131028262406404	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	13	胰岛素分泌相关遗传评分	代谢指标	10	112998590	rs7903146	T	C	0.29266961396282004	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS000871	14	胰岛素分泌相关遗传评分	代谢指标	15	61825776	rs4774420	C	T	0.0769610411361284	log(OR)	hg19	GRCh38	ENSEMBL	31697830	10.1210/clinem/dgz102	research	不能替代胰岛功能检查或糖尿病风险评估。
+educational-pgs-v1.0	PGS001097	1	发色相关遗传评分	外观特征	11	126421055	rs4935968	T	C	0.006836336	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	2	发色相关遗传评分	外观特征	13	107154866	rs11842949	G	A	0.003461141	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	3	发色相关遗传评分	外观特征	14	20230080	rs1953558	C	T	0.008447666	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	4	发色相关遗传评分	外观特征	14	92307319	rs12896399	T	G	0.002382331	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	5	发色相关遗传评分	外观特征	15	28111713	rs1129038	T	C	0.01276196	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	6	发色相关遗传评分	外观特征	15	28120472	rs12913832	G	A	0.1594445	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	7	发色相关遗传评分	外观特征	15	65329103	rs12907128	A	C	-0.004216397	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	8	发色相关遗传评分	外观特征	16	89769915	rs7195066	T	C	-0.05547559	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	9	发色相关遗传评分	外观特征	16	89919709		T	C	0.2826077	NR	GRCh37	GRCh38	liftover	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	10	发色相关遗传评分	外观特征	16	89919736	rs1805008	T	C	0.266535	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	11	发色相关遗传评分	外观特征	16	89961218	rs8063761	T	A	0.07117557	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	12	发色相关遗传评分	外观特征	18	44876700	rs202066186	TTC	T	-0.01735551	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	13	发色相关遗传评分	外观特征	19	43015210	rs11083680	T	C	0.0001629673	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	14	发色相关遗传评分	外观特征	2	224946864	rs13021295	A	T	-0.003093669	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	15	发色相关遗传评分	外观特征	5	1036847	rs34413936	A	C	-0.001834033	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	16	发色相关遗传评分	外观特征	5	5462035	rs2578500	A	G	0.006535552	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	17	发色相关遗传评分	外观特征	7	86644973	rs274624	C	T	-0.0005650122	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	18	发色相关遗传评分	外观特征	X	13318940	rs4830842	T	C	0.000267485	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	19	发色相关遗传评分	外观特征	X	46976679	rs2187789	C	T	-0.0006011951	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	20	发色相关遗传评分	外观特征	X	85851800	rs1013031	G	A	-0.005620347	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS001097	21	发色相关遗传评分	外观特征	X	143884366	rs237520	G	T	-0.005909199	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	educational	发色为多基因性状，并受年龄、染发和人群背景影响。
+educational-pgs-v1.0	PGS000924	1	胆红素代谢相关遗传评分	代谢指标	2	233693545	rs2070959	G	A	0.213775	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	research	不能替代肝功能与胆红素检测，也不能据此诊断代谢疾病。
+educational-pgs-v1.0	PGS000924	2	胆红素代谢相关遗传评分	代谢指标	2	233693556	rs1105879	C	A	0.2036781	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	research	不能替代肝功能与胆红素检测，也不能据此诊断代谢疾病。
+educational-pgs-v1.0	PGS000924	3	胆红素代谢相关遗传评分	代谢指标	2	233729266	rs6431625	C	T	0.7988251	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	research	不能替代肝功能与胆红素检测，也不能据此诊断代谢疾病。
+educational-pgs-v1.0	PGS000924	4	胆红素代谢相关遗传评分	代谢指标	2	233759924	rs887829	T	C	0.2174747	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	research	不能替代肝功能与胆红素检测，也不能据此诊断代谢疾病。
+educational-pgs-v1.0	PGS000924	5	胆红素代谢相关遗传评分	代谢指标	2	233763993	rs6742078	T	G	0.9939611	NR	GRCh37	GRCh38	ENSEMBL	35324888	10.1371/journal.pgen.1010105	research	不能替代肝功能与胆红素检测，也不能据此诊断代谢疾病。
+educational-pgs-v1.0	PGS002234	1	尼古丁代谢比率相关遗传评分	物质代谢	19	40835078	rs11667314	T	C	0.31429	beta	NR	GRCh38	ENSEMBL	30442082	10.2217/pgs-2018-0081	restricted	不用于判断吸烟能力或安全量，也不替代戒烟医疗建议。
+educational-pgs-v1.0	PGS002234	2	尼古丁代谢比率相关遗传评分	物质代谢	19	40833991	rs12459249	T	C	0.313205	beta	NR	GRCh38	ENSEMBL	30442082	10.2217/pgs-2018-0081	restricted	不用于判断吸烟能力或安全量，也不替代戒烟医疗建议。
+educational-pgs-v1.0	PGS002234	3	尼古丁代谢比率相关遗传评分	物质代谢	19	40847944	rs2388868	C	T	0.316726	beta	NR	GRCh38	ENSEMBL	30442082	10.2217/pgs-2018-0081	restricted	不用于判断吸烟能力或安全量，也不替代戒烟医疗建议。
+educational-pgs-v1.0	PGS002234	4	尼古丁代谢比率相关遗传评分	物质代谢	19	40868654	rs34226463	C	CA	0.311799	beta	NR	GRCh38	ENSEMBL	30442082	10.2217/pgs-2018-0081	restricted	不用于判断吸烟能力或安全量，也不替代戒烟医疗建议。
+educational-pgs-v1.0	PGS002234	5	尼古丁代谢比率相关遗传评分	物质代谢	19	40857396	rs4001921	C	T	0.311932	beta	NR	GRCh38	ENSEMBL	30442082	10.2217/pgs-2018-0081	restricted	不用于判断吸烟能力或安全量，也不替代戒烟医疗建议。
+educational-pgs-v1.0	PGS002234	6	尼古丁代谢比率相关遗传评分	物质代谢	19	40847202	rs56113850	T	C	0.326634	beta	NR	GRCh38	ENSEMBL	30442082	10.2217/pgs-2018-0081	restricted	不用于判断吸烟能力或安全量，也不替代戒烟医疗建议。
+educational-pgs-v1.0	PGS002234	7	尼古丁代谢比率相关遗传评分	物质代谢	19	40857193	rs7247098	G	T	0.319018	beta	NR	GRCh38	ENSEMBL	30442082	10.2217/pgs-2018-0081	restricted	不用于判断吸烟能力或安全量，也不替代戒烟医疗建议。
+educational-pgs-v1.0	PGS002234	8	尼古丁代谢比率相关遗传评分	物质代谢	19	40835684	rs7251418	A	G	0.304731	beta	NR	GRCh38	ENSEMBL	30442082	10.2217/pgs-2018-0081	restricted	不用于判断吸烟能力或安全量，也不替代戒烟医疗建议。
+educational-pgs-v1.0	PGS002234	9	尼古丁代谢比率相关遗传评分	物质代谢	19	40835845	rs7251570	A	G	0.308129	beta	NR	GRCh38	ENSEMBL	30442082	10.2217/pgs-2018-0081	restricted	不用于判断吸烟能力或安全量，也不替代戒烟医疗建议。
+educational-pgs-v1.0	PGS002234	10	尼古丁代谢比率相关遗传评分	物质代谢	19	40848807	rs8192725	A	G	0.29459	beta	NR	GRCh38	ENSEMBL	30442082	10.2217/pgs-2018-0081	restricted	不用于判断吸烟能力或安全量，也不替代戒烟医疗建议。
+educational-pgs-v1.0	PGS002751	1	体重指数相关遗传评分	体型特征	1	155015228	rs141845046	T	C	0.048	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	2	体重指数相关遗传评分	体型特征	7	100893176	rs1799805	T	G	0.029	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	3	体重指数相关遗传评分	体型特征	12	47749532	rs145878042	G	A	0.066	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	4	体重指数相关遗传评分	体型特征	12	49005349	rs1126930	C	G	0.034	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	5	体重指数相关遗传评分	体型特征	12	71785666	rs61754230	T	C	0.04	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	6	体重指数相关遗传评分	体型特征	12	117539745	rs56214831	T	C	0.057	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	7	体重指数相关遗传评分	体型特征	12	122860962	rs34149579	T	G	-0.032	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	8	体重指数相关遗传评分	体型特征	16	72796640	rs62051555	G	C	-0.024	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	9	体重指数相关遗传评分	体型特征	18	60372245	rs13447324	T	G	0.542	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	10	体重指数相关遗传评分	体型特征	19	45674762	rs139215588	A	G	-0.148	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	11	体重指数相关遗传评分	体型特征	19	45677718	rs143430880	G	A	-0.153	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	12	体重指数相关遗传评分	体型特征	20	25214873	rs6050446	A	G	-0.034	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	13	体重指数相关遗传评分	体型特征	19	3813908	rs45465594	C	A	-0.04	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002751	14	体重指数相关遗传评分	体型特征	9	94300699	rs12236219	T	C	-0.029	beta	NR	GRCh38	ENSEMBL	35879615	10.1038/s41591-022-01902-3	research	BMI受饮食、运动、年龄和环境影响，本评分不预测个人体重。
+educational-pgs-v1.0	PGS002826	1	酒精摄入行为相关遗传评分	行为关联	1	210133499		C	A	-0.0230709	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	2	酒精摄入行为相关遗传评分	行为关联	2	44885314		A	G	0.0238946	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	3	酒精摄入行为相关遗传评分	行为关联	4	7703129		T	C	-0.0789189	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	4	酒精摄入行为相关遗传评分	行为关联	4	39413373		G	A	0.0244068	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	5	酒精摄入行为相关遗传评分	行为关联	4	99318162		C	T	0.169287	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	6	酒精摄入行为相关遗传评分	行为关联	4	99323064		G	A	0.0211042	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	7	酒精摄入行为相关遗传评分	行为关联	4	102267552		T	C	-0.0502704	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	8	酒精摄入行为相关遗传评分	行为关联	6	85070459		G	A	0.0382526	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	9	酒精摄入行为相关遗传评分	行为关联	7	141978260		A	G	-0.0741697	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	10	酒精摄入行为相关遗传评分	行为关联	10	131524832		C	A	0.0223063	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	11	酒精摄入行为相关遗传评分	行为关联	12	28429647		A	G	0.0577461	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	12	酒精摄入行为相关遗传评分	行为关联	17	9466359		A	C	0.0281887	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	13	酒精摄入行为相关遗传评分	行为关联	17	45873610		T	G	-0.0253899	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	14	酒精摄入行为相关遗传评分	行为关联	17	46275856		G	T	-0.0303011	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	15	酒精摄入行为相关遗传评分	行为关联	18	26639398		C	T	-0.0265923	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	16	酒精摄入行为相关遗传评分	行为关联	19	2806066		C	G	0.115876	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	17	酒精摄入行为相关遗传评分	行为关联	19	44912456		A	G	-0.0318153	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	18	酒精摄入行为相关遗传评分	行为关联	X	79866695		A	G	0.0296517	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS002826	19	酒精摄入行为相关遗传评分	行为关联	X	114718477		C	T	0.0364309	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	restricted	只表示来源研究中的统计关联，不能推断酒量或安全饮酒量。
+educational-pgs-v1.0	PGS003040	1	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61642486		C	T	0.153593	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	2	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61696652		A	G	-0.242693	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	3	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61700693		A	G	-0.170259	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	4	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61768958		T	C	0.117686	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	5	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61790396		C	T	0.203285	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	6	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61803311		C	T	-0.395858	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	7	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61839575		A	G	-0.345609	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	8	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61854139		G	A	-0.278413	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	9	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61868654		C	G	0.243985	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	10	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61893232		G	A	0.148348	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	11	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61895189		G	T	0.210633	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	12	多不饱和脂肪酸水平相关遗传评分	营养代谢	11	61940658		G	C	-0.301777	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。
+educational-pgs-v1.0	PGS003040	13	多不饱和脂肪酸水平相关遗传评分	营养代谢	15	58431227		G	A	0.127702	beta	GRCh37	GRCh38	liftover	36152628	10.1016/j.ajhg.2022.09.001	research	不能替代血液脂肪酸检测，也不直接构成膳食建议。

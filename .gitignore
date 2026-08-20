@@ -70,6 +70,9 @@ envs/
 miniconda*/
 miniforge*/
 
+# Cloud Agent environment configuration (tracked despite *.json rule above).
+!.cursor/environment.json
+
 # Keep small demo fixtures explicitly when needed.
 !testdata/**/*.vcf
 !testdata/**/*.fa
